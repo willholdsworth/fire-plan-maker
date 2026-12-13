@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Fire Plan Maker | Free Fire Evacuation Plan Creator</title>
-<meta name="description" content="Make a fire evacuation plan from your own floor plan. Upload an image or PDF, add fire exits, extinguishers and escape routes, then download a print ready plan. Free.">
+<meta name="description" content="Mark up your own floor plan with fire exits, extinguishers and escape routes, then download it as a PDF or image. Free drawing tool.">
 <link rel="canonical" href="https://fireplanmaker.com/">
 <meta name="theme-color" content="#ffffff">
 <meta name="robots" content="index, follow, noai, noimageai">
@@ -13,7 +13,7 @@
 <meta property="og:site_name" content="Fire Plan Maker">
 <meta property="og:url" content="https://fireplanmaker.com/">
 <meta property="og:title" content="Fire Plan Maker | Free fire evacuation plan creator">
-<meta property="og:description" content="Upload your floor plan, add fire exits, extinguishers and escape routes, then download a print ready plan.">
+<meta property="og:description" content="Upload your floor plan, add fire exits, extinguishers and escape routes, then download it as a PDF or image.">
 <meta property="og:image" content="https://fireplanmaker.com/icons/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -38,7 +38,7 @@
       "applicationCategory": "BusinessApplication",
       "operatingSystem": "Any",
       "browserRequirements": "Requires JavaScript",
-      "description": "Make a fire evacuation plan from your own floor plan. Add fire exits, extinguishers, call points and escape routes, then download a print ready plan.",
+      "description": "A drawing tool for marking up your own floor plan with fire exits, extinguishers, call points and escape routes, then downloading it as a PDF or image.",
       "image": "https://fireplanmaker.com/icons/og-image.png",
       "offers": { "@type": "Offer", "price": "0", "priceCurrency": "GBP" }
     },
@@ -47,7 +47,7 @@
       "mainEntity": [
         { "@type": "Question", "name": "Is Fire Plan Maker free?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. The free version keeps one plan and shows adverts. A small one-off payment unlocks unlimited plans with no adverts." } },
         { "@type": "Question", "name": "Is my floor plan uploaded anywhere?", "acceptedAnswer": { "@type": "Answer", "text": "No. Your plan is saved in your browser on your device and never leaves it." } },
-        { "@type": "Question", "name": "What files can I use?", "acceptedAnswer": { "@type": "Answer", "text": "A PNG, JPG or SVG image, or a PDF. For a PDF, the first page is used. SVG line drawings stay sharp when printed." } },
+        { "@type": "Question", "name": "What files can I use?", "acceptedAnswer": { "@type": "Answer", "text": "A PNG, JPG or SVG image, or a PDF. For a PDF, the first page is used. SVG line drawings stay sharp at any size." } },
         { "@type": "Question", "name": "What does the finished plan include?", "acceptedAnswer": { "@type": "Answer", "text": "Your floor plan with the symbols you placed, a key, fire action instructions, the assembly point and a title block with the site, responsible person and review date." } },
         { "@type": "Question", "name": "Does this replace a fire risk assessment?", "acceptedAnswer": { "@type": "Answer", "text": "No. Fire Plan Maker is a drawing tool. It does not check your building or your plan, and the responsible person for the premises still needs a fire risk assessment." } }
       ]
@@ -204,6 +204,7 @@ main.wrap { padding-bottom: clamp(28px, 5vw, 56px); }
 .field label { display: block; margin-bottom: 4px; font-size: 13px; font-weight: 500; color: var(--muted); }
 .field input[type="text"], .field input[type="date"] { width: 100%; padding: 9px 11px; border: 1px solid rgba(0, 0, 0, 0.28); border-radius: 8px; background: var(--paper); font-size: 15px; }
 .field input[type="range"] { width: 100%; accent-color: var(--green); }
+.field textarea { display: block; width: 100%; padding: 9px 11px; border: 1px solid rgba(0, 0, 0, 0.28); border-radius: 8px; background: var(--paper); font: inherit; font-size: 14px; line-height: 1.4; resize: vertical; }
 .check { display: flex; align-items: center; gap: 8px; margin-top: 14px; font-size: 15px; }
 .check input { width: 18px; height: 18px; accent-color: var(--green); }
 .panel-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
@@ -299,7 +300,7 @@ dialog p { margin-top: 10px; color: var(--muted); }
     </header>
     <div class="hero">
       <h1>Make a fire evacuation plan</h1>
-      <p>Turn the floor plan you already have into a fire plan for the wall. No drawing software, no consultant and nothing to install.</p>
+      <p>Mark up the floor plan you already have with fire safety symbols and escape routes, then download it. No drawing software and nothing to install.</p>
       <div class="hero-actions">
         <label class="btn btn-white" for="fileHero">Choose a floor plan</label>
         <span id="resume" hidden><button type="button" class="btn btn-line" id="openPlan">Open your plan</button></span>
@@ -328,7 +329,7 @@ dialog p { margin-top: 10px; color: var(--muted); }
     <dl class="faq why">
       <div><dt>You don't have to redraw the building</dt><dd>Use the floor plan you already have. A drawing from the landlord, a scan or even a photo will do.</dd></div>
       <div><dt>Clear and easy to read</dt><dd>Recognisable safety symbols, a key, fire instructions and your assembly point, laid out so people can read it at a glance.</dd></div>
-      <div><dt>Changes take a minute</dt><dd>Moved an extinguisher or changed a room? Open your plan, move the symbol and print it again.</dd></div>
+      <div><dt>Changes take a minute</dt><dd>Moved an extinguisher or changed a room? Open your plan, move the symbol and download it again.</dd></div>
     </dl>
   </div>
 
@@ -337,7 +338,7 @@ dialog p { margin-top: 10px; color: var(--muted); }
     <ol class="route">
       <li><div class="shot"><canvas id="shot1" class="crop" aria-hidden="true"></canvas></div><h3>Upload your floor plan</h3><p>Use a line drawing, an SVG or PDF, a scan or a photo of your building layout.</p></li>
       <li><div class="shot"><canvas id="shot2" class="crop" aria-hidden="true"></canvas></div><h3>Add the symbols</h3><p>Pick a symbol and click where it goes. Draw arrows for your escape routes.</p></li>
-      <li><div class="shot"><canvas id="shot3" aria-hidden="true"></canvas></div><h3>Download and print</h3><p>Get an A3 or A4 plan with a key, fire instructions and your assembly point.</p></li>
+      <li><div class="shot"><canvas id="shot3" aria-hidden="true"></canvas></div><h3>Download</h3><p>Get an A3 or A4 PDF or image with a key, your fire instructions and your assembly point.</p></li>
     </ol>
   </section>
 
@@ -348,7 +349,7 @@ dialog p { margin-top: 10px; color: var(--muted); }
     <dl class="faq">
       <div><dt>Is Fire Plan Maker free?</dt><dd>Yes. The free version keeps one plan and shows adverts. A small one-off payment unlocks unlimited plans with no adverts.</dd></div>
       <div><dt>Is my floor plan uploaded anywhere?</dt><dd>No. Your plan is saved in your browser on your device and never leaves it.</dd></div>
-      <div><dt>What files can I use?</dt><dd>A PNG, JPG or SVG image, or a PDF. For a PDF, the first page is used. SVG line drawings stay sharp when printed.</dd></div>
+      <div><dt>What files can I use?</dt><dd>A PNG, JPG or SVG image, or a PDF. For a PDF, the first page is used. SVG line drawings stay sharp at any size.</dd></div>
       <div><dt>What does the finished plan include?</dt><dd>Your floor plan with the symbols you placed, a key, fire action instructions, the assembly point and a title block with the site, responsible person and review date.</dd></div>
       <div><dt>Does this replace a fire risk assessment?</dt><dd>No. Fire Plan Maker is a drawing tool. It does not check your building or your plan, and the responsible person for the premises still needs a fire risk assessment.</dd></div>
     </dl>
@@ -359,7 +360,7 @@ dialog p { margin-top: 10px; color: var(--muted); }
   <div class="wrap">
     <h2>Make your plan now</h2>
     <label class="btn btn-white" for="fileHero">Choose a floor plan</label>
-    <p class="end-link">Fire Plan Maker is a drawing tool. Plans made with it are not legal documents or professional fire safety advice, and you use them at your own risk. <a href="terms.html">Terms of use</a> · <a href="privacy.html">Privacy</a></p>
+    <p class="end-link">Fire Plan Maker is a drawing tool. It does not replace professional fire safety advice, a fire risk assessment or anything the law requires. We have no control over how you use it, and you are responsible for checking that what you add is correct and suitable for your purpose. <a href="terms.html">Terms of use</a> · <a href="privacy.html">Privacy</a></p>
   </div>
 </div>
 
@@ -691,7 +692,7 @@ dialog p { margin-top: 10px; color: var(--muted); }
     }, 400);
   }
 
-  var FIELDS = ['site', 'title', 'assembly', 'person', 'date', 'review', 'steps', 'custom', 'sizes', 'paper', 'turns'];
+  var FIELDS = ['site', 'title', 'assembly', 'person', 'date', 'review', 'steps', 'custom', 'sizes', 'paper', 'turns', 'stepText'];
   function snapshot() {
     var s = { marks: state.marks };
     FIELDS.forEach(function (f) { s[f] = state[f]; });
@@ -865,7 +866,8 @@ dialog p { margin-top: 10px; color: var(--muted); }
     if (st.steps !== false) {
       ctx.font = '500 ' + 2.75 * k + 'px ' + FONT;
       var lines = [];
-      STEPS.forEach(function (s, i) { wrap(ctx, s, (w - 10) * k).forEach(function (ln, j) { lines.push({ n: j === 0 ? String(i + 1) : '', t: ln }); }); });
+      var steps = typeof st.stepText === 'string' ? st.stepText.split('\n').map(function (q) { return q.trim(); }).filter(Boolean) : STEPS;
+      steps.forEach(function (s, i) { wrap(ctx, s, (w - 10) * k).forEach(function (ln, j) { if (lines.length < 18) lines.push({ n: j === 0 ? String(i + 1) : '', t: ln }); }); });
       var boxH = 7 + 2 + lines.length * 3.7 + 1.5;
       ctx.fillStyle = RED; ctx.fillRect(x * k, y * k, w * k, 7 * k);
       text(ctx, 'IN CASE OF FIRE', (x + 3) * k, (y + 3.7) * k, 3.6 * k, '700', '#fff', 'left', 'middle');
@@ -1326,8 +1328,15 @@ dialog p { margin-top: 10px; color: var(--muted); }
     ]));
     var cb = el('input', { type: 'checkbox', id: 'fSteps' });
     cb.checked = state.steps !== false;
-    cb.addEventListener('change', function () { remember(); state.steps = cb.checked; draw(); scheduleSave(); });
+    cb.addEventListener('change', function () { remember(); state.steps = cb.checked; renderPanel(); draw(); scheduleSave(); });
     p.appendChild(el('label', { class: 'check', for: 'fSteps' }, [cb, document.createTextNode('Show fire instructions')]));
+    if (state.steps !== false) {
+      var ta = el('textarea', { id: 'fStepText', rows: '6', 'aria-label': 'Fire instructions, one per line' }), taFresh = true;
+      ta.value = typeof state.stepText === 'string' ? state.stepText : STEPS.join('\n');
+      ta.addEventListener('input', function () { if (taFresh) { remember(); taFresh = false; } state.stepText = ta.value; draw(); scheduleSave(); });
+      ta.addEventListener('change', function () { taFresh = true; });
+      p.appendChild(el('div', { class: 'field' }, [el('label', { for: 'fStepText', text: 'Your fire instructions, one per line' }), ta]));
+    }
     p.appendChild(el('div', { class: 'field' }, [el('label', { text: 'Paper size' }), el('div', { class: 'seg' }, ['A3', 'A4'].map(function (sz) {
       return el('button', { type: 'button', class: 'btn btn-small', id: 'paper' + sz, 'aria-pressed': paperOf(state) === sz ? 'true' : 'false', text: sz, onclick: function () {
         if (paperOf(state) === sz) return;
@@ -1810,9 +1819,9 @@ dialog p { margin-top: 10px; color: var(--muted); }
   function showDownload() {
     dialog(function (d) {
       d.appendChild(el('h2', { text: 'Download your plan' }));
-      d.appendChild(el('p', { class: 'dl-note' }, [document.createTextNode('You are responsible for checking this plan is right for your building. It is not a legal document or professional advice. By downloading you agree to the '), el('a', { href: 'terms.html', target: '_blank', rel: 'noopener', text: 'Terms of use' })]));
+      d.appendChild(el('p', { class: 'dl-note' }, [document.createTextNode('This tool only draws what you add. You are responsible for checking that everything on this plan is correct and suitable for your purpose. It is not a legal document and does not replace professional fire safety advice or anything the law requires. By downloading you agree to the '), el('a', { href: 'terms.html', target: '_blank', rel: 'noopener', text: 'Terms of use' })]));
       d.appendChild(el('div', { class: 'dlg-actions' }, [
-        el('button', { type: 'button', class: 'btn btn-go', id: 'dlPdf', text: 'PDF for printing', onclick: function () { d.close(); downloadPdf(); } }),
+        el('button', { type: 'button', class: 'btn btn-go', id: 'dlPdf', text: 'PDF', onclick: function () { d.close(); downloadPdf(); } }),
         el('button', { type: 'button', class: 'btn', id: 'dlPng', text: 'PNG image', onclick: function () { d.close(); download(); } }),
         el('button', { type: 'button', class: 'btn', text: 'Cancel', onclick: function () { d.close(); } })
       ]));
