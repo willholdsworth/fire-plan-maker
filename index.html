@@ -7,6 +7,7 @@
 <meta name="description" content="Make a fire evacuation plan from your own floor plan. Upload an image or PDF, add fire exits, extinguishers and escape routes, then download a print ready plan. Free.">
 <link rel="canonical" href="https://fireplanmaker.com/">
 <meta name="theme-color" content="#ffffff">
+<meta name="robots" content="index, follow, noai, noimageai">
 <meta name="google-adsense-account" content="ca-pub-9444116044975767">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Fire Plan Maker">
@@ -102,22 +103,32 @@ h1, h2, h3 { font-weight: 500; text-transform: uppercase; letter-spacing: 0.01em
 .btn-small { min-height: 38px; padding: 6px 14px; font-size: 15px; }
 .btn-danger { border-color: var(--red); color: var(--red); }
 
-.hero { display: grid; grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.15fr); gap: clamp(28px, 5vw, 64px); align-items: center; padding: clamp(20px, 5vw, 64px) 0 clamp(48px, 7vw, 88px); }
-.hero h1 { font-size: clamp(2.5rem, 6.2vw, 4.4rem); }
-.hero p { margin-top: 18px; max-width: 27em; font-size: clamp(1.05rem, 1.8vw, 1.25rem); color: #222; }
-.hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 26px; }
+.band { background: var(--green); color: var(--paper); }
+.band .brand { color: var(--paper); }
+.mark { width: 34px; height: 34px; flex: none; }
+.btn-white { background: var(--paper); border-color: var(--paper); color: var(--green-dark); }
+.btn-white:hover { background: #e6f3eb; }
+.btn-line { background: transparent; border-color: var(--paper); color: var(--paper); }
+.btn-line:hover { background: rgba(255, 255, 255, 0.14); }
+.band :focus-visible { outline-color: var(--paper); }
+
+.hero { padding: clamp(28px, 6vw, 72px) 0 clamp(130px, 25vw, 330px); text-align: center; }
+.hero h1 { max-width: 13em; margin: 0 auto; font-size: clamp(2.3rem, 6.4vw, 4.6rem); }
+.hero p { max-width: 32em; margin: 20px auto 0; font-size: clamp(1.05rem, 1.8vw, 1.25rem); }
+.hero-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 28px; }
+.hero small { display: block; margin-top: 14px; font-size: 14px; opacity: 0.9; }
 
 .drop {
-  position: relative; display: block; width: 100%;
-  border: 2px dashed rgba(0, 0, 0, 0.28); border-radius: 14px; padding: 14px; background: var(--grey);
-  cursor: pointer; transition: border-color 0.2s ease, background 0.2s ease;
+  position: relative; display: block; max-width: 940px; margin: calc(-1 * clamp(100px, 21vw, 280px)) auto 0;
+  padding: 10px; border-radius: 12px; background: var(--paper);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.14), 0 22px 60px rgba(0, 0, 0, 0.2);
+  cursor: pointer; outline: 3px dashed transparent; outline-offset: 5px; transition: outline-color 0.2s ease;
 }
-.drop:hover, .drop.over { border-color: var(--green); background: #eef7f1; }
+.drop:hover, .drop.over { outline-color: var(--green); }
 .drop input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
-.drop canvas { width: 100%; aspect-ratio: 297 / 210; border-radius: 4px; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.15); }
-.drop-cta { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 14px; margin-top: 14px; pointer-events: none; }
-.drop-cta .btn { pointer-events: none; }
-.drop-cta small { font-size: 14px; color: var(--muted); }
+.drop canvas { width: 100%; aspect-ratio: 297 / 210; }
+.drop-note { display: block; padding: 10px 0 4px; text-align: center; font-size: 14px; color: var(--muted); }
+main.wrap { padding-bottom: clamp(28px, 5vw, 56px); }
 
 .ad { padding: 8px 0 12px; background: var(--grey); text-align: center; }
 .ad-label { display: block; margin-bottom: 4px; font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
@@ -128,22 +139,28 @@ h1, h2, h3 { font-weight: 500; text-transform: uppercase; letter-spacing: 0.01em
 .section { padding: clamp(56px, 8vw, 96px) 0 0; }
 .section h2 { font-size: clamp(1.8rem, 4vw, 2.6rem); }
 
-.steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; margin-top: 30px; list-style: none; counter-reset: step; }
-.steps li { counter-increment: step; padding-top: 18px; border-top: 2px solid var(--ink); }
-.steps li::before { content: counter(step); display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--green); color: var(--paper); font-weight: 600; }
-.steps h3 { margin-top: 12px; font-size: 20px; }
-.steps p { margin-top: 6px; color: var(--muted); }
+.route { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; margin-top: 40px; list-style: none; counter-reset: stop; }
+.route::before { content: ''; position: absolute; left: 20px; right: 16px; top: 17px; height: 6px; border-radius: 3px; background: var(--green); }
+.route::after { content: ''; position: absolute; right: 0; top: 6px; border: 14px solid transparent; border-left: 20px solid var(--green); border-right: 0; }
+.route li { position: relative; counter-increment: stop; padding-top: 58px; }
+.route li::before { content: counter(stop); position: absolute; left: 0; top: 0; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--green); color: var(--paper); font-weight: 600; box-shadow: 0 0 0 6px var(--paper); }
+.route h3 { font-size: 20px; }
+.route p { margin-top: 6px; color: var(--muted); }
 
-.symbol-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 14px 24px; margin-top: 30px; }
-.symbol-grid div { display: flex; align-items: center; gap: 12px; font-size: 16px; }
-.symbol-grid canvas { width: 36px; height: 36px; flex: none; }
+.split { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: clamp(32px, 6vw, 80px); padding-top: clamp(56px, 8vw, 96px); }
+.split h2 { font-size: clamp(1.8rem, 4vw, 2.6rem); }
+.band-end { margin-top: clamp(56px, 8vw, 96px); padding: clamp(40px, 6vw, 64px) 0; }
+.band-end .wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px; }
+.band-end h2 { font-size: clamp(1.8rem, 4vw, 2.6rem); }
 
-.faq { margin-top: 26px; max-width: 760px; }
+.sym-list { max-width: 62ch; margin-top: 22px; font-size: 18px; line-height: 1.6; }
+
+.faq { margin-top: 26px; }
 .faq div { padding: 18px 0; border-top: 1px solid var(--line); }
 .faq dt { font-weight: 600; }
 .faq dd { margin-top: 6px; color: var(--muted); }
 
-.site-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; margin-top: clamp(56px, 8vw, 96px); padding: 24px 0 40px; border-top: 1px solid var(--line); font-size: 15px; color: var(--muted); }
+.site-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; padding: 24px 0 40px; font-size: 15px; color: var(--muted); }
 .site-foot a { text-underline-offset: 3px; }
 
 .editor { position: fixed; inset: 0; z-index: 10; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; background: var(--paper); }
@@ -195,6 +212,15 @@ dialog::backdrop { background: rgba(0, 0, 0, 0.45); }
 dialog h2 { font-size: 22px; font-weight: 600; text-transform: none; }
 dialog p { margin-top: 10px; color: var(--muted); }
 .dlg-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+.seg { display: flex; gap: 6px; }
+.seg .btn { flex: 1; }
+.seg .btn[aria-pressed="true"] { border-color: var(--green); background: #eaf5ee; }
+.sym-form { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 18px; align-items: start; margin-top: 16px; }
+.sym-preview { width: 112px; height: 112px; }
+.swatches { display: flex; flex-wrap: wrap; gap: 8px; }
+.swatch { width: 34px; height: 34px; border-radius: 8px; border: 2px solid #fff; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.25); padding: 0; }
+.swatch[aria-pressed="true"] { box-shadow: 0 0 0 3px var(--green); }
+@media (max-width: 480px) { .sym-form { grid-template-columns: 1fr; } .sym-preview { width: 72px; height: 72px; } }
 .paypal { background: #ffc439; border-color: #ffc439; color: #000; }
 .paypal:hover { background: #f2b52a; }
 
@@ -209,8 +235,11 @@ dialog p { margin-top: 10px; color: var(--muted); }
   .pal-title { display: none; }
 }
 @media (max-width: 760px) {
-  .hero { grid-template-columns: minmax(0, 1fr); }
-  .steps { grid-template-columns: minmax(0, 1fr); }
+  .split { grid-template-columns: minmax(0, 1fr); }
+  .route { grid-template-columns: minmax(0, 1fr); gap: 28px; padding-bottom: 26px; }
+  .route::before { left: 17px; right: auto; top: 20px; bottom: 14px; width: 6px; height: auto; }
+  .route::after { right: auto; left: 6px; top: auto; bottom: 0; border: 14px solid transparent; border-top: 20px solid var(--green); border-bottom: 0; }
+  .route li { padding: 6px 0 0 60px; }
   .ed-top { gap: 6px; padding-left: 8px; padding-right: 8px; }
   .ed-top .brand span { display: none; }
   .ed-top .btn-small { padding: 6px 10px; }
@@ -234,60 +263,70 @@ dialog p { margin-top: 10px; color: var(--muted); }
 </head>
 <body>
 
-<div class="wrap">
-  <header class="site-top">
-    <a class="brand" href="./"><img src="icons/logo.svg" alt="" width="34" height="34"><span>Fire Plan Maker</span></a>
-    <label class="btn btn-small btn-go" for="fileHero">Make a plan</label>
-  </header>
-
-  <main>
-    <section class="hero">
-      <div>
-        <h1>Make a fire evacuation plan</h1>
-        <p>Upload your floor plan, add exits, extinguishers and escape routes, then download a plan that's ready to put on the wall.</p>
-        <div class="hero-actions" id="resume" hidden>
-          <button type="button" class="btn btn-go" id="openPlan">Open your plan</button>
-        </div>
+<div class="band">
+  <div class="wrap">
+    <header class="site-top">
+      <a class="brand" href="./"><svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#fff"/><circle cx="18" cy="47" r="5.5" fill="#00843d"/><path d="M18 47V28Q18 21 25 21H45M38 12L48 21L38 30" fill="none" stroke="#00843d" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Fire Plan Maker</span></a>
+      <label class="btn btn-small btn-line" for="fileHero">Make a plan</label>
+    </header>
+    <div class="hero">
+      <h1>Make a fire evacuation plan</h1>
+      <p>Upload your floor plan, add exits, extinguishers and escape routes, then download a plan that's ready to put on the wall.</p>
+      <div class="hero-actions">
+        <label class="btn btn-white" for="fileHero">Choose a floor plan</label>
+        <span id="resume" hidden><button type="button" class="btn btn-line" id="openPlan">Open your plan</button></span>
       </div>
-      <div>
-        <label class="drop" id="drop">
-          <canvas id="dropPreview" aria-hidden="true"></canvas>
-          <span class="drop-cta"><span class="btn btn-go">Choose a floor plan</span><small>PNG, JPG, SVG or PDF</small></span>
-          <input type="file" id="fileHero" accept="image/png,image/jpeg,image/webp,image/svg+xml,.svg,application/pdf" aria-label="Choose a floor plan">
-        </label>
-      </div>
-    </section>
-  </main>
+      <small>PNG, JPG, SVG or PDF. Free, with no sign up.</small>
+    </div>
+  </div>
 </div>
+
+<main class="wrap">
+  <label class="drop" id="drop">
+    <canvas id="dropPreview" aria-hidden="true"></canvas>
+    <span class="drop-note">A sample plan. Drop your own floor plan here to start.</span>
+    <input type="file" id="fileHero" accept="image/png,image/jpeg,image/webp,image/svg+xml,.svg,application/pdf" aria-label="Choose a floor plan">
+  </label>
+</main>
 
 <aside class="ad" data-ad hidden aria-label="Advertisement"><span class="ad-label">Advertisement</span></aside>
 
 <div class="wrap">
   <section class="section" aria-labelledby="how">
     <h2 id="how">How it works</h2>
-    <ol class="steps">
+    <ol class="route">
       <li><h3>Upload your floor plan</h3><p>Use a line drawing, an SVG or PDF, a scan or a photo of your building layout.</p></li>
       <li><h3>Add the symbols</h3><p>Pick a symbol and click where it goes. Draw arrows for your escape routes.</p></li>
-      <li><h3>Download and print</h3><p>Get an A4 plan with a key, fire instructions and your assembly point.</p></li>
+      <li><h3>Download and print</h3><p>Get an A3 or A4 plan with a key, fire instructions and your assembly point.</p></li>
     </ol>
   </section>
 
-  <section class="section" aria-labelledby="sym">
-    <h2 id="sym">Symbols included</h2>
-    <div class="symbol-grid" id="symbolGrid"></div>
-  </section>
+  <div class="split">
+    <section aria-labelledby="sym">
+      <h2 id="sym">Symbols included</h2>
+      <p class="sym-list">Fire exits, escape routes, assembly points, refuge points, six types of extinguisher, call points, sounders, alarm panels, fire blankets, hose reels, emergency lights, fire doors and first aid. You can also make your own symbols.</p>
+    </section>
+    <section aria-labelledby="faqs">
+      <h2 id="faqs">Questions</h2>
+      <dl class="faq">
+        <div><dt>Is Fire Plan Maker free?</dt><dd>Yes. The free version keeps one plan and shows adverts. A £0.99 donation unlocks unlimited plans with no adverts.</dd></div>
+        <div><dt>Is my floor plan uploaded anywhere?</dt><dd>No. Your plan is saved in your browser on your device and never leaves it.</dd></div>
+        <div><dt>What files can I use?</dt><dd>A PNG, JPG or SVG image, or a PDF. For a PDF, the first page is used. SVG line drawings stay sharp when printed.</dd></div>
+        <div><dt>What does the finished plan include?</dt><dd>Your floor plan with the symbols you placed, a key, fire action instructions, the assembly point and a title block with the site, responsible person and review date.</dd></div>
+        <div><dt>Does this replace a fire risk assessment?</dt><dd>No. A fire plan shows where equipment and escape routes are. The responsible person for the premises still needs a fire risk assessment.</dd></div>
+      </dl>
+    </section>
+  </div>
+</div>
 
-  <section class="section" aria-labelledby="faqs">
-    <h2 id="faqs">Questions</h2>
-    <dl class="faq">
-      <div><dt>Is Fire Plan Maker free?</dt><dd>Yes. The free version keeps one plan and shows adverts. A £0.99 donation unlocks unlimited plans with no adverts.</dd></div>
-      <div><dt>Is my floor plan uploaded anywhere?</dt><dd>No. Your plan is saved in your browser on your device and never leaves it.</dd></div>
-      <div><dt>What files can I use?</dt><dd>A PNG, JPG or SVG image, or a PDF. For a PDF, the first page is used. SVG line drawings stay sharp when printed.</dd></div>
-      <div><dt>What does the finished plan include?</dt><dd>Your floor plan with the symbols you placed, a key, fire action instructions, the assembly point and a title block with the site, responsible person and review date.</dd></div>
-      <div><dt>Does this replace a fire risk assessment?</dt><dd>No. A fire plan shows where equipment and escape routes are. The responsible person for the premises still needs a fire risk assessment.</dd></div>
-    </dl>
-  </section>
+<div class="band band-end">
+  <div class="wrap">
+    <h2>Make your plan now</h2>
+    <label class="btn btn-white" for="fileHero">Choose a floor plan</label>
+  </div>
+</div>
 
+<div class="wrap">
   <footer class="site-foot">
     <span>Fire Plan Maker</span>
     <a href="privacy.html">Privacy</a>
@@ -354,12 +393,12 @@ dialog p { margin-top: 10px; color: var(--muted); }
     { id: 'assembly', name: 'Assembly point', group: 'Escape' },
     { id: 'here', name: 'You are here', group: 'Escape' },
     { id: 'refuge', name: 'Refuge point', group: 'Escape' },
-    { id: 'ext-water', name: 'Extinguisher, water', group: 'Extinguishers', band: '#c8102e' },
-    { id: 'ext-foam', name: 'Extinguisher, foam', group: 'Extinguishers', band: '#f1dfa4' },
-    { id: 'ext-co2', name: 'Extinguisher, CO2', group: 'Extinguishers', band: '#000000' },
-    { id: 'ext-powder', name: 'Extinguisher, powder', group: 'Extinguishers', band: '#1f5aa6' },
-    { id: 'ext-wet', name: 'Extinguisher, wet chemical', group: 'Extinguishers', band: '#f2c200' },
-    { id: 'ext-mist', name: 'Extinguisher, water mist', group: 'Extinguishers', band: '#ffffff' },
+    { id: 'ext-water', name: 'Extinguisher, water', group: 'Extinguishers', band: '#c8102e', code: 'W', ink: '#fff' },
+    { id: 'ext-foam', name: 'Extinguisher, foam', group: 'Extinguishers', band: '#f1dfa4', code: 'F', ink: '#000' },
+    { id: 'ext-co2', name: 'Extinguisher, CO2', group: 'Extinguishers', band: '#000000', code: 'CO2', ink: '#fff' },
+    { id: 'ext-powder', name: 'Extinguisher, powder', group: 'Extinguishers', band: '#1f5aa6', code: 'P', ink: '#fff' },
+    { id: 'ext-wet', name: 'Extinguisher, wet chemical', group: 'Extinguishers', band: '#f2c200', code: 'WC', ink: '#000' },
+    { id: 'ext-mist', name: 'Extinguisher, water mist', group: 'Extinguishers', band: '#ffffff', code: 'M', ink: '#000' },
     { id: 'callpoint', name: 'Fire alarm call point', group: 'Equipment' },
     { id: 'sounder', name: 'Fire alarm sounder', group: 'Equipment' },
     { id: 'panel', name: 'Fire alarm panel', group: 'Equipment' },
@@ -372,6 +411,15 @@ dialog p { margin-top: 10px; color: var(--muted); }
   ];
   var BY_ID = {};
   SYMBOLS.forEach(function (s) { BY_ID[s.id] = s; });
+  var CUR = null;
+  var SWATCHES = ['#c8102e', '#00843d', '#1f5aa6', '#f2c200', '#e87722', '#000000'];
+  function customList(st) { st = st || CUR || state; return (st && st.custom) || []; }
+  function symOf(id) { return BY_ID[id] || customList().filter(function (c) { return c.id === id; })[0] || null; }
+  function inkFor(hex) {
+    var n = parseInt(hex.slice(1), 16), l = ((n >> 16) * 299 + ((n >> 8) & 255) * 587 + (n & 255) * 114) / 1000;
+    return l > 150 ? '#000' : '#fff';
+  }
+  function paperOf(st) { return st && st.paper === 'A4' ? 'A4' : 'A3'; }
 
   var $ = function (id) { return document.getElementById(id); };
   var supporter = false;
@@ -412,15 +460,22 @@ dialog p { margin-top: 10px; color: var(--muted); }
   }
 
   function glyph(id) {
-    var sym = BY_ID[id];
+    var sym = symOf(id);
+    if (sym && sym.custom) {
+      var str = sym.text || '?';
+      tile(sym.color);
+      T(str, 50, 53, str.length > 2 ? 34 : str.length > 1 ? 46 : 60, '700', inkFor(sym.color));
+      return;
+    }
     if (sym && sym.band) {
       tile(RED);
-      S([[57, 27, 71, 31, 75, 45, 73, 64]], '#fff', 5);
-      R(68, 62, 9, 12, 2, '#fff');
-      P('M38 21 L66 13 L67.5 18.5 L41 27 Z', '#fff');
-      R(44, 21, 12, 11, 2, '#fff');
-      R(37, 30, 26, 58, 10, '#fff');
-      R(37, 48, 26, 13, 0, sym.band, '#000', 1.8);
+      S([[59, 19, 70, 22, 73, 32, 72, 44]], '#fff', 4.5);
+      R(68, 43, 8, 10, 2, '#fff');
+      P('M39 14 L62 7.5 L63.3 12 L41.5 19 Z', '#fff');
+      R(45, 14, 10, 9, 2, '#fff');
+      R(38, 21, 24, 43, 9, '#fff');
+      R(6, 69, 88, 25, 5, sym.band, '#fff', 2.5);
+      T(sym.code, 50, 82.5, sym.code.length > 2 ? 18 : 20, '700', sym.ink);
       return;
     }
     switch (id) {
@@ -451,9 +506,10 @@ dialog p { margin-top: 10px; color: var(--muted); }
         break;
       case 'callpoint':
         tile(RED);
-        R(17, 17, 66, 66, 5, '#fff');
-        R(31, 31, 38, 38, 3, null, RED, 5);
-        C(50, 50, 8, RED);
+        R(14, 14, 72, 72, 5, '#fff');
+        C(50, 50, 9, '#000');
+        arrow(50, 20, 50, 37, 4.5, 10, '#000'); arrow(50, 80, 50, 63, 4.5, 10, '#000');
+        arrow(20, 50, 37, 50, 4.5, 10, '#000'); arrow(80, 50, 63, 50, 4.5, 10, '#000');
         break;
       case 'sounder':
         tile(RED);
@@ -471,9 +527,9 @@ dialog p { margin-top: 10px; color: var(--muted); }
         break;
       case 'blanket':
         tile(RED);
-        R(21, 13, 58, 58, 4, '#fff');
-        R(21, 29, 58, 4, 0, RED);
-        R(31, 70, 9, 17, 2, '#fff'); R(60, 70, 9, 17, 2, '#fff');
+        R(23, 11, 54, 60, 4, '#fff');
+        P('M51 20 C58 29 64 36 64 46 A14 14 0 0 1 36 46 C36 41 39 36 43 31 C44.5 36 46.5 38 49 38 C49 31 49.5 25 51 20 Z', RED);
+        R(32, 70, 9, 19, 2, '#fff'); R(59, 70, 9, 19, 2, '#fff');
         break;
       case 'hosereel':
         tile(RED);
@@ -593,7 +649,7 @@ dialog p { margin-top: 10px; color: var(--muted); }
     }, 400);
   }
 
-  var FIELDS = ['site', 'title', 'assembly', 'person', 'date', 'review', 'steps'];
+  var FIELDS = ['site', 'title', 'assembly', 'person', 'date', 'review', 'steps', 'custom', 'sizes', 'paper'];
   function snapshot() {
     var s = { marks: state.marks };
     FIELDS.forEach(function (f) { s[f] = state[f]; });
@@ -611,7 +667,7 @@ dialog p { margin-top: 10px; color: var(--muted); }
     FIELDS.forEach(function (f) { state[f] = s[f]; });
     selected = null;
     $('undoBtn').disabled = !history.length;
-    renderPanel(); draw(); scheduleSave();
+    buildPalette(); renderPanel(); draw(); scheduleSave();
   }
 
   function loadImage(src) {
@@ -671,6 +727,7 @@ dialog p { margin-top: 10px; color: var(--muted); }
   function drawSheet(ctx, k, opts) {
     opts = opts || {};
     var st = opts.plan || state;
+    CUR = st;
     ctx.save();
     ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, SHEET_W * k, SHEET_H * k);
     var hair = Math.max(1, 0.3 * k);
@@ -706,6 +763,12 @@ dialog p { margin-top: 10px; color: var(--muted); }
       ctx.strokeStyle = BLUE; ctx.lineWidth = Math.max(1.5, 0.35 * k);
       ctx.strokeRect((b.x - 1) * k, (b.y - 1) * k, (b.w + 2) * k, (b.h + 2) * k);
       ctx.setLineDash([]);
+      if (opts.selected.type !== 'route') {
+        var hs = Math.max(1.1 * k, 6 * (window.devicePixelRatio || 1));
+        ctx.fillStyle = BLUE; ctx.strokeStyle = '#fff'; ctx.lineWidth = Math.max(1.5, 0.3 * k);
+        ctx.fillRect((b.x + b.w + 1) * k - hs, (b.y + b.h + 1) * k - hs, hs * 2, hs * 2);
+        ctx.strokeRect((b.x + b.w + 1) * k - hs, (b.y + b.h + 1) * k - hs, hs * 2, hs * 2);
+      }
       if (opts.selected.type === 'route') {
         [[opts.selected.x, opts.selected.y], [opts.selected.x2, opts.selected.y2]].forEach(function (p) {
           ctx.beginPath(); ctx.arc(p[0] * k, p[1] * k, 1.5 * k, 0, Math.PI * 2);
@@ -714,6 +777,7 @@ dialog p { margin-top: 10px; color: var(--muted); }
       }
     }
     ctx.restore();
+    CUR = null;
   }
 
   function drawColumn(ctx, k, st) {
@@ -735,7 +799,7 @@ dialog p { margin-top: 10px; color: var(--muted); }
     }
     text(ctx, 'KEY', x * k, (y + 2.6) * k, 3.6 * k, '700', '#000', 'left', 'middle');
     y += 7;
-    var used = SYMBOLS.filter(function (s) { return s.id !== 'label' && st.marks.some(function (m) { return m.type === s.id; }); });
+    var used = SYMBOLS.concat(customList(st)).filter(function (s) { return s.id !== 'label' && st.marks.some(function (m) { return m.type === s.id; }); });
     var bottom = COL.y + COL.h - 21;
     if (!used.length) text(ctx, 'Symbols you add are listed here.', x * k, (y + 1) * k, 2.7 * k, '400', '#888', 'left', 'middle');
     var rows = Math.max(1, Math.floor((bottom - y) / 5.8));
@@ -798,7 +862,7 @@ dialog p { margin-top: 10px; color: var(--muted); }
     if (!state) return;
     if (tool === 'route') msg = 'Drag on the plan to draw an escape route.';
     else if (tool === 'label') msg = 'Click the plan where the label goes.';
-    else if (tool !== 'select') msg = 'Click the plan to add ' + BY_ID[tool].name.toLowerCase() + '. Press Esc when done.';
+    else if (tool !== 'select') msg = 'Click the plan to add ' + symOf(tool).name.toLowerCase() + '. Press Esc when done.';
     else if (!state.marks.length) msg = 'Pick a symbol, then click the plan to place it.';
     h.textContent = msg; h.hidden = !msg;
   }
@@ -825,9 +889,18 @@ dialog p { margin-top: 10px; color: var(--muted); }
     return null;
   }
 
+  function sizeLimits(m) {
+    return m.type === 'route' ? { min: 0.6, max: 4, step: 0.1 } : m.type === 'label' ? { min: 2, max: 16, step: 0.5 } : { min: 3, max: 30, step: 0.5 };
+  }
+  function keepSize(m) { if (!state.sizes) state.sizes = {}; state.sizes[m.type] = m.s; }
+  function overHandle(p) {
+    var b = markBox(selected), r = sheet.getBoundingClientRect();
+    var reach = Math.max(2, 16 / (r.width / SHEET_W));
+    return Math.hypot(p.x - (b.x + b.w + 1), p.y - (b.y + b.h + 1)) < reach;
+  }
   function addMark(type, p) {
     remember();
-    var m = { id: uid(), type: type, x: p.x, y: p.y, s: type === 'label' ? 4 : 7 };
+    var m = { id: uid(), type: type, x: p.x, y: p.y, s: (state.sizes && state.sizes[type]) || (type === 'label' ? 4 : 7) };
     if (type === 'label') m.text = 'Label';
     state.marks.push(m);
     selected = m;
@@ -842,7 +915,7 @@ dialog p { margin-top: 10px; color: var(--muted); }
     try { sheet.setPointerCapture(e.pointerId); } catch (err) {}
     if (tool === 'route') {
       if (!inPlan(p)) return;
-      routeDraft = { type: 'route', x: p.x, y: p.y, x2: p.x, y2: p.y, s: 1.3, head: true };
+      routeDraft = { type: 'route', x: p.x, y: p.y, x2: p.x, y2: p.y, s: (state.sizes && state.sizes.route) || 1.3, head: true };
       draw(); return;
     }
     if (tool !== 'select') { if (inPlan(p)) addMark(tool, p); return; }
@@ -850,6 +923,7 @@ dialog p { margin-top: 10px; color: var(--muted); }
       if (Math.hypot(p.x - selected.x, p.y - selected.y) < 2.6) { drag = { mode: 'start' }; return; }
       if (Math.hypot(p.x - selected.x2, p.y - selected.y2) < 2.6) { drag = { mode: 'end' }; return; }
     }
+    if (selected && selected.type !== 'route' && overHandle(p)) { drag = { mode: 'size' }; return; }
     var target = hit(p);
     selected = target;
     if (target) drag = { mode: 'move', from: p, orig: JSON.parse(JSON.stringify(target)) };
@@ -859,9 +933,20 @@ dialog p { margin-top: 10px; color: var(--muted); }
     if (!state) return;
     var p = toMm(e);
     if (routeDraft) { routeDraft.x2 = clampX(p.x); routeDraft.y2 = clampY(p.y); draw(); return; }
-    if (!drag || !selected) return;
+    if (!drag || !selected) {
+      if (tool === 'select') sheet.style.cursor = selected && selected.type !== 'route' && overHandle(p) ? 'nwse-resize' : 'default';
+      return;
+    }
     if (!drag.moved) { remember(); drag.moved = true; }
-    if (drag.mode === 'start') { selected.x = clampX(p.x); selected.y = clampY(p.y); }
+    if (drag.mode === 'size') {
+      var lim = sizeLimits(selected), ns;
+      if (selected.type === 'label') ns = (p.y - selected.y - 1) / 0.7;
+      else if (selected.type === 'here') ns = (p.x - selected.x - 1) / 1.1;
+      else ns = 2 * (Math.max(p.x - selected.x, p.y - selected.y) - 1);
+      selected.s = Math.round(Math.max(lim.min, Math.min(lim.max, ns)) * 2) / 2;
+      var rg = $('markSize'); if (rg) rg.value = selected.s;
+    }
+    else if (drag.mode === 'start') { selected.x = clampX(p.x); selected.y = clampY(p.y); }
     else if (drag.mode === 'end') { selected.x2 = clampX(p.x); selected.y2 = clampY(p.y); }
     else {
       var dx = p.x - drag.from.x, dy = p.y - drag.from.y;
@@ -877,7 +962,7 @@ dialog p { margin-top: 10px; color: var(--muted); }
       }
       routeDraft = null; renderPanel(); draw(); setHint(); return;
     }
-    if (drag && drag.moved) scheduleSave();
+    if (drag && drag.moved) { if (drag.mode === 'size') keepSize(selected); scheduleSave(); }
     drag = null;
   }
   sheet.addEventListener('pointerup', endPointer);
@@ -886,7 +971,7 @@ dialog p { margin-top: 10px; color: var(--muted); }
   sheet.addEventListener('dragover', function (e) { if (state) e.preventDefault(); });
   sheet.addEventListener('drop', function (e) {
     var id = e.dataTransfer.getData('text/plain');
-    if (!state || !BY_ID[id] || id === 'route') return;
+    if (!state || !symOf(id) || id === 'route') return;
     e.preventDefault();
     var p = toMm(e);
     if (inPlan(p)) { setTool('select'); addMark(id, p); }
@@ -901,19 +986,33 @@ dialog p { margin-top: 10px; color: var(--muted); }
 
   function buildPalette() {
     var nav = $('palette');
+    nav.textContent = '';
+    if (tool !== 'select' && !symOf(tool)) tool = 'select';
     var groups = [{ name: 'Tools', items: [{ id: 'select', name: 'Select and move' }] }];
     SYMBOLS.forEach(function (s) {
       var g = groups.filter(function (x) { return x.name === s.group; })[0];
       if (!g) { g = { name: s.group, items: [] }; groups.push(g); }
       g.items.push(s);
     });
+    groups.push({ name: 'Your symbols', items: customList(state).concat([{ id: '+', name: 'Make your own' }]) });
     groups.forEach(function (g) {
       var box = document.createElement('div'); box.className = 'pal-group';
       var t = document.createElement('p'); t.className = 'pal-title'; t.textContent = g.name; box.appendChild(t);
       g.items.forEach(function (s) {
         var b = document.createElement('button');
         b.type = 'button'; b.className = 'tool'; b.dataset.tool = s.id; b.title = s.name;
-        b.setAttribute('aria-pressed', 'false');
+        b.setAttribute('aria-pressed', s.id === tool ? 'true' : 'false');
+        if (s.id === '+') {
+          b.id = 'addSymbol';
+          var pc = document.createElement('canvas'); pc.width = 56; pc.height = 56; pc.setAttribute('aria-hidden', 'true');
+          var px = pc.getContext('2d'); px.strokeStyle = '#00843d'; px.lineWidth = 5; px.lineCap = 'round';
+          px.beginPath(); px.moveTo(28, 14); px.lineTo(28, 42); px.moveTo(14, 28); px.lineTo(42, 28); px.stroke();
+          var ps = document.createElement('span'); ps.textContent = s.name;
+          b.appendChild(pc); b.appendChild(ps);
+          b.addEventListener('click', function () { showSymbol(null); });
+          box.appendChild(b);
+          return;
+        }
         if (s.id !== 'select' && s.id !== 'route') {
           b.draggable = true;
           b.addEventListener('dragstart', function (e) { e.dataTransfer.setData('text/plain', s.id); e.dataTransfer.effectAllowed = 'copy'; });
@@ -964,14 +1063,15 @@ dialog p { margin-top: 10px; color: var(--muted); }
     p.textContent = '';
     if (!state) return;
     if (selected) {
-      var sym = BY_ID[selected.type], isRoute = selected.type === 'route', isLabel = selected.type === 'label';
+      var sym = symOf(selected.type), isRoute = selected.type === 'route', isLabel = selected.type === 'label';
       p.appendChild(el('h2', { text: sym ? sym.name : 'Selected' }));
       if (isLabel) p.appendChild(field('Text', 'markText', selected.text, function (v) { selected.text = v; }));
-      var range = el('input', { type: 'range', id: 'markSize', min: isRoute ? '0.6' : isLabel ? '2' : '3', max: isRoute ? '3' : isLabel ? '12' : '20', step: isRoute ? '0.1' : '0.5' });
+      var lim = sizeLimits(selected);
+      var range = el('input', { type: 'range', id: 'markSize', min: String(lim.min), max: String(lim.max), step: String(lim.step) });
       range.value = selected.s;
       var started = false;
       range.addEventListener('input', function () { if (!started) { remember(); started = true; } selected.s = parseFloat(range.value); draw(); scheduleSave(); });
-      range.addEventListener('change', function () { started = false; });
+      range.addEventListener('change', function () { started = false; keepSize(selected); scheduleSave(); });
       p.appendChild(el('div', { class: 'field' }, [el('label', { for: 'markSize', text: isRoute ? 'Thickness' : 'Size' }), range]));
       if (isRoute) {
         var cb = el('input', { type: 'checkbox', id: 'markHead' });
@@ -979,6 +1079,11 @@ dialog p { margin-top: 10px; color: var(--muted); }
         cb.addEventListener('change', function () { remember(); selected.head = cb.checked; draw(); scheduleSave(); });
         p.appendChild(el('label', { class: 'check', for: 'markHead' }, [cb, document.createTextNode('Arrow head')]));
       }
+      var same = state.marks.filter(function (m) { return m.type === selected.type; }).length;
+      var extra = [el('button', { type: 'button', class: 'btn btn-small', id: 'dupBtn', text: 'Duplicate', onclick: duplicateSelected })];
+      if (same > 1) extra.push(el('button', { type: 'button', class: 'btn btn-small', id: 'matchBtn', text: 'Make all ' + same + ' this size', onclick: matchSizes }));
+      if (sym && sym.custom) extra.push(el('button', { type: 'button', class: 'btn btn-small', text: 'Edit symbol', onclick: function () { showSymbol(sym); } }));
+      p.appendChild(el('div', { class: 'panel-actions' }, extra));
       p.appendChild(el('div', { class: 'panel-actions' }, [
         el('button', { type: 'button', class: 'btn btn-small btn-danger', text: 'Delete', onclick: deleteSelected }),
         el('button', { type: 'button', class: 'btn btn-small', text: 'Done', onclick: function () { selected = null; renderPanel(); draw(); } })
@@ -998,11 +1103,89 @@ dialog p { margin-top: 10px; color: var(--muted); }
     cb.checked = state.steps !== false;
     cb.addEventListener('change', function () { remember(); state.steps = cb.checked; draw(); scheduleSave(); });
     p.appendChild(el('label', { class: 'check', for: 'fSteps' }, [cb, document.createTextNode('Show fire instructions')]));
+    p.appendChild(el('div', { class: 'field' }, [el('label', { text: 'Paper size' }), el('div', { class: 'seg' }, ['A3', 'A4'].map(function (sz) {
+      return el('button', { type: 'button', class: 'btn btn-small', id: 'paper' + sz, 'aria-pressed': paperOf(state) === sz ? 'true' : 'false', text: sz, onclick: function () {
+        if (paperOf(state) === sz) return;
+        remember(); state.paper = sz; renderPanel(); scheduleSave();
+      } });
+    }))]));
     p.appendChild(el('div', { class: 'panel-actions' }, [
       el('button', { type: 'button', class: 'btn btn-small', text: 'Replace floor plan', onclick: function () { replacing = true; $('fileEditor').click(); } })
     ]));
   }
 
+  function duplicateSelected() {
+    if (!selected) return;
+    remember();
+    var m = JSON.parse(JSON.stringify(selected)), b = markBox(selected), d = Math.min(b.w, 12) * 0.6 + 2;
+    m.id = uid(); m.x += d; m.y += d;
+    if (m.type === 'route') { m.x2 += d; m.y2 += d; }
+    state.marks.push(m); selected = m;
+    renderPanel(); draw(); scheduleSave();
+  }
+  function matchSizes() {
+    if (!selected) return;
+    remember();
+    state.marks.forEach(function (m) { if (m.type === selected.type) m.s = selected.s; });
+    keepSize(selected);
+    draw(); scheduleSave(); toast('All matched');
+  }
+  function showSymbol(sym) {
+    var color = sym ? sym.color : SWATCHES[0];
+    dialog(function (d) {
+      d.appendChild(el('h2', { text: sym ? 'Edit symbol' : 'Make your own symbol' }));
+      var name = el('input', { type: 'text', id: 'symName', maxlength: '40', placeholder: 'Gas shut off valve' });
+      var letters = el('input', { type: 'text', id: 'symText', maxlength: '3', placeholder: 'GAS' });
+      name.value = sym ? sym.name : ''; letters.value = sym ? sym.text : '';
+      var prev = el('canvas', { width: '112', height: '112', class: 'sym-preview', 'aria-hidden': 'true' });
+      var paint = function () {
+        var c = prev.getContext('2d'); c.clearRect(0, 0, 112, 112);
+        G = c; c.save(); c.translate(4, 4); c.scale(1.04, 1.04);
+        var t = letters.value.trim().toUpperCase() || '?';
+        tile(color); T(t, 50, 53, t.length > 2 ? 34 : t.length > 1 ? 46 : 60, '700', inkFor(color));
+        c.restore();
+      };
+      var sw = el('div', { class: 'swatches' }, SWATCHES.map(function (hex) {
+        var b = el('button', { type: 'button', class: 'swatch', 'aria-label': hex, 'aria-pressed': hex === color ? 'true' : 'false' });
+        b.style.background = hex;
+        b.addEventListener('click', function () {
+          color = hex;
+          sw.querySelectorAll('.swatch').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+          paint();
+        });
+        return b;
+      }));
+      letters.addEventListener('input', paint);
+      d.appendChild(el('div', { class: 'sym-form' }, [prev, el('div', {}, [
+        el('div', { class: 'field' }, [el('label', { for: 'symName', text: 'Name shown in the key' }), name]),
+        el('div', { class: 'field' }, [el('label', { for: 'symText', text: 'Letters, up to 3' }), letters]),
+        el('div', { class: 'field' }, [el('label', { text: 'Colour' }), sw])
+      ])]));
+      var actions = [el('button', { type: 'button', class: 'btn btn-go', id: 'symSave', text: sym ? 'Save' : 'Add symbol', onclick: function () {
+        var n = name.value.trim(), t = letters.value.trim().toUpperCase();
+        if (!n) { name.focus(); return; }
+        if (!t) { letters.focus(); return; }
+        remember();
+        if (!state.custom) state.custom = [];
+        var item = sym;
+        if (!item) { item = { id: 'c-' + uid(), custom: true, group: 'Your symbols' }; state.custom.push(item); }
+        item.name = n; item.text = t; item.color = color;
+        d.close();
+        if (!sym) { selected = null; tool = item.id; }
+        buildPalette(); setTool(tool); renderPanel(); draw(); scheduleSave();
+      } })];
+      if (sym) actions.push(el('button', { type: 'button', class: 'btn btn-danger', text: 'Remove symbol', onclick: function () {
+        remember();
+        state.custom = state.custom.filter(function (c) { return c.id !== sym.id; });
+        state.marks = state.marks.filter(function (m) { return m.type !== sym.id; });
+        selected = null; d.close();
+        buildPalette(); setTool('select'); renderPanel(); draw(); scheduleSave();
+      } }));
+      actions.push(el('button', { type: 'button', class: 'btn', text: 'Cancel', onclick: function () { d.close(); } }));
+      d.appendChild(el('div', { class: 'dlg-actions' }, actions));
+      paint();
+    });
+  }
   function deleteSelected() {
     if (!selected) return;
     remember();
@@ -1090,7 +1273,7 @@ dialog p { margin-top: 10px; color: var(--muted); }
 
   function newPlan(image) {
     var now = new Date(), later = new Date(now); later.setFullYear(now.getFullYear() + 1);
-    return { id: uid(), image: image, site: '', title: '', assembly: '', person: '', date: iso(now), review: iso(later), steps: true, marks: [], created: Date.now(), updated: Date.now() };
+    return { id: uid(), image: image, site: '', title: '', assembly: '', person: '', date: iso(now), review: iso(later), steps: true, paper: 'A3', custom: [], sizes: {}, marks: [], created: Date.now(), updated: Date.now() };
   }
 
   function handleFile(file) {
@@ -1127,6 +1310,7 @@ dialog p { margin-top: 10px; color: var(--muted); }
   function openEditor() {
     $('editor').hidden = false;
     document.body.classList.add('editing');
+    tool = 'select'; buildPalette();
     setTool('select');
     zoom = 1;
     updateChrome();
@@ -1224,7 +1408,7 @@ dialog p { margin-top: 10px; color: var(--muted); }
   function renderExport() {
     return (document.fonts ? document.fonts.ready : Promise.resolve()).then(function () {
       var c = document.createElement('canvas');
-      c.width = 3508; c.height = 2480;
+      var a3 = paperOf(state) === 'A3'; c.width = a3 ? 4800 : 3508; c.height = a3 ? 3394 : 2480;
       drawSheet(c.getContext('2d'), c.width / SHEET_W, {});
       return c;
     });
@@ -1245,7 +1429,7 @@ dialog p { margin-top: 10px; color: var(--muted); }
       var area = el('div', { id: 'printArea' });
       var img = el('img', { alt: '' }); img.style.cssText = 'width:100%;height:auto;display:block';
       area.appendChild(img);
-      var style = el('style'); style.textContent = '@page { size: A4 landscape; margin: 0; }';
+      var style = el('style'); style.textContent = '@page { size: ' + paperOf(state) + ' landscape; margin: 0; }';
       document.head.appendChild(style); document.body.appendChild(area);
       img.onload = function () { window.print(); setTimeout(function () { area.remove(); style.remove(); }, 500); };
       img.src = c.toDataURL('image/png');
@@ -1338,17 +1522,6 @@ dialog p { margin-top: 10px; color: var(--muted); }
     c.width = Math.round(w * dpr); c.height = Math.round(w * dpr * SHEET_H / SHEET_W);
     drawSheet(c.getContext('2d'), c.width / SHEET_W, { plan: demo, drawExtra: demoWalls });
   }
-  window.__fpmRenderDemo = function (canvas) { drawSheet(canvas.getContext('2d'), canvas.width / SHEET_W, { plan: demo, drawExtra: demoWalls }); };
-  function buildSymbolGrid() {
-    var g = $('symbolGrid');
-    SYMBOLS.forEach(function (s) {
-      if (s.id === 'label') return;
-      var c = document.createElement('canvas'); c.width = 72; c.height = 72; c.setAttribute('aria-hidden', 'true');
-      paintIcon(c, s.id);
-      var d = document.createElement('div'); d.appendChild(c); d.appendChild(document.createTextNode(s.name));
-      g.appendChild(d);
-    });
-  }
 
   $('fileHero').addEventListener('change', function (e) { handleFile(e.target.files[0]); e.target.value = ''; });
   $('fileEditor').addEventListener('change', function (e) { handleFile(e.target.files[0]); e.target.value = ''; });
@@ -1392,7 +1565,6 @@ dialog p { margin-top: 10px; color: var(--muted); }
 
   window.addEventListener('resize', function () { if (!$('editor').hidden) fitSheet(); paintHeroPreview(); });
 
-  buildSymbolGrid();
   buildPalette();
   updateChrome();
   paintHeroPreview();
