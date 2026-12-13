@@ -45,7 +45,7 @@
     {
       "@type": "FAQPage",
       "mainEntity": [
-        { "@type": "Question", "name": "Is Fire Plan Maker free?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. The free version keeps one plan and shows adverts. A £0.99 donation unlocks unlimited plans with no adverts." } },
+        { "@type": "Question", "name": "Is Fire Plan Maker free?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. The free version keeps one plan and shows adverts. A small one-off payment unlocks unlimited plans with no adverts." } },
         { "@type": "Question", "name": "Is my floor plan uploaded anywhere?", "acceptedAnswer": { "@type": "Answer", "text": "No. Your plan is saved in your browser on your device and never leaves it." } },
         { "@type": "Question", "name": "What files can I use?", "acceptedAnswer": { "@type": "Answer", "text": "A PNG, JPG or SVG image, or a PDF. For a PDF, the first page is used. SVG line drawings stay sharp when printed." } },
         { "@type": "Question", "name": "What does the finished plan include?", "acceptedAnswer": { "@type": "Answer", "text": "Your floor plan with the symbols you placed, a key, fire action instructions, the assembly point and a title block with the site, responsible person and review date." } },
@@ -343,7 +343,7 @@ dialog p { margin-top: 10px; color: var(--muted); }
       <h2 id="faqs">Questions</h2>
     </section>
     <dl class="faq">
-      <div><dt>Is Fire Plan Maker free?</dt><dd>Yes. The free version keeps one plan and shows adverts. A £0.99 donation unlocks unlimited plans with no adverts.</dd></div>
+      <div><dt>Is Fire Plan Maker free?</dt><dd>Yes. The free version keeps one plan and shows adverts. A small one-off payment unlocks unlimited plans with no adverts.</dd></div>
       <div><dt>Is my floor plan uploaded anywhere?</dt><dd>No. Your plan is saved in your browser on your device and never leaves it.</dd></div>
       <div><dt>What files can I use?</dt><dd>A PNG, JPG or SVG image, or a PDF. For a PDF, the first page is used. SVG line drawings stay sharp when printed.</dd></div>
       <div><dt>What does the finished plan include?</dt><dd>Your floor plan with the symbols you placed, a key, fire action instructions, the assembly point and a title block with the site, responsible person and review date.</dd></div>
@@ -402,8 +402,8 @@ dialog p { margin-top: 10px; color: var(--muted); }
     donateAmount: '£0.99',
     price: '0.99',
     paypalClientId: '',
-    payLink: '',
-    payAmount: '£1.99'
+    payLink: 'https://buy.stripe.com/aFacN58wycZzcHO5GqgnK00',
+    payAmount: ''
   };
 
   var SHEET_W = 297, SHEET_H = 210;
@@ -1561,7 +1561,7 @@ dialog p { margin-top: 10px; color: var(--muted); }
     return new Promise(function (resolve) {
       dialog(function (d) {
         var actions = [el('button', { type: 'button', class: 'btn btn-go', text: 'Replace plan', onclick: function () { d.close(); resolve(true); } })];
-        if (CONFIG.donateUrl || CONFIG.payLink) actions.push(el('button', { type: 'button', class: 'btn', text: 'Keep both for ' + (CONFIG.payLink ? CONFIG.payAmount : CONFIG.donateAmount), onclick: function () { resolve(false); showUnlock(); } }));
+        if (CONFIG.donateUrl || CONFIG.payLink) actions.push(el('button', { type: 'button', class: 'btn', text: CONFIG.payLink ? (CONFIG.payAmount ? 'Keep both for ' + CONFIG.payAmount : 'Unlock to keep both') : 'Keep both for ' + CONFIG.donateAmount, onclick: function () { resolve(false); showUnlock(); } }));
         actions.push(el('button', { type: 'button', class: 'btn', text: 'Cancel', onclick: function () { d.close(); resolve(false); } }));
         d.appendChild(el('h2', { text: 'Replace your plan?' }));
         d.appendChild(el('p', { text: 'The free version keeps one plan. Starting a new one replaces it.' }));
@@ -1613,9 +1613,9 @@ dialog p { margin-top: 10px; color: var(--muted); }
   function showLink() {
     dialog(function (d) {
       d.appendChild(el('h2', { text: 'Unlimited plans, no adverts' }));
-      d.appendChild(el('p', { text: 'Pay ' + CONFIG.payAmount + ' once to keep as many plans as you like and remove adverts on this device. You come straight back here when you have paid.' }));
+      d.appendChild(el('p', { text: 'Pay ' + (CONFIG.payAmount ? CONFIG.payAmount + ' ' : '') + 'once to keep as many plans as you like and remove adverts on this device. You come straight back here when you have paid.' }));
       d.appendChild(el('div', { class: 'dlg-actions' }, [
-        el('a', { class: 'btn btn-go', id: 'payGo', href: CONFIG.payLink, text: 'Pay ' + CONFIG.payAmount }),
+        el('a', { class: 'btn btn-go', id: 'payGo', href: CONFIG.payLink, text: CONFIG.payAmount ? 'Pay ' + CONFIG.payAmount : 'Unlock now' }),
         el('button', { type: 'button', class: 'btn', text: 'Not now', onclick: function () { d.close(); } })
       ]));
       d.appendChild(el('p', { class: 'pp-wait restore' }, [document.createTextNode('Already paid? '), el('button', { type: 'button', class: 'link', id: 'restoreBtn', text: 'Restore your unlock', onclick: function () { d.close(); unlock(); } })]));
