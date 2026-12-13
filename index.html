@@ -913,7 +913,7 @@ dialog p { margin-top: 10px; color: var(--muted); }
   function setHint() {
     var h = $('hint'), msg = '';
     if (!state) return;
-    if (tool === 'route') msg = routeDraft ? (TAP ? 'Tap the next corner, or tap Finish route.' : 'Click the next corner. Double click or press Enter to finish.') : (TAP ? 'Tap where the route starts, then each corner.' : 'Click where the route starts, then each corner.');
+    if (tool === 'route') msg = routeDraft ? (TAP ? 'Tap the next corner, or tap Finish route.' : 'Click the next corner. Double click or press Enter to finish.') : (TAP ? 'Draw the route with your finger, or tap each corner.' : 'Click each corner of the route, or drag to draw it.');
     else if (tool === 'label') msg = (TAP ? 'Tap' : 'Click') + ' the plan where the label goes.';
     else if (tool !== 'select') msg = TAP ? 'Tap the plan to add ' + symOf(tool).name.toLowerCase() + '.' : 'Click the plan to add ' + symOf(tool).name.toLowerCase() + '. Press Esc when done.';
     else if (!state.marks.length) msg = TAP ? 'Pick a symbol, then tap the plan. Pinch to zoom.' : 'Pick a symbol, then click the plan to place it.';
@@ -938,10 +938,27 @@ dialog p { margin-top: 10px; color: var(--muted); }
   }
   function draftMark() {
     if (!routeDraft) return null;
-    var ps = routeDraft.fp.concat(routeDraft.float ? [routeDraft.float] : []);
+    var ps = routeDraft.fp.concat(routeDraft.trail && routeDraft.trail.length > 2 ? routeDraft.trail : [], routeDraft.float ? [routeDraft.float] : []);
     if (ps.length < 2) return null;
     var e = ps[ps.length - 1];
     return { type: 'route', x: ps[0].x, y: ps[0].y, mid: ps.slice(1, -1), x2: e.x, y2: e.y, s: routeDraft.s, head: true };
+  }
+  function simplify(ps, eps) {
+    if (ps.length < 3) return ps;
+    var a = ps[0], b = ps[ps.length - 1], dx = b.x - a.x, dy = b.y - a.y, len = Math.hypot(dx, dy) || 1, worst = 0, at = 0;
+    for (var i = 1; i < ps.length - 1; i++) {
+      var d = Math.abs((ps[i].x - a.x) * dy - (ps[i].y - a.y) * dx) / len;
+      if (d > worst) { worst = d; at = i; }
+    }
+    if (worst <= eps) return [a, b];
+    return simplify(ps.slice(0, at + 1), eps).slice(0, -1).concat(simplify(ps.slice(at), eps));
+  }
+  function straighten(ps) {
+    for (var i = 1; i < ps.length; i++) {
+      var dx = Math.abs(ps[i].x - ps[i - 1].x), dy = Math.abs(ps[i].y - ps[i - 1].y);
+      if (dy < dx * 0.16) ps[i] = { x: ps[i].x, y: ps[i - 1].y }; else if (dx < dy * 0.16) ps[i] = { x: ps[i - 1].x, y: ps[i].y };
+    }
+    return ps;
   }
   function finishRoute() {
     if (!routeDraft) return;
@@ -956,7 +973,7 @@ dialog p { margin-top: 10px; color: var(--muted); }
     slop = slop || 0;
     for (var i = state.marks.length - 1; i >= 0; i--) {
       var m = state.marks[i];
-      if (m.type === 'route') { if (distSeg(p, m) < Math.max(2.4, m.s * 1.5, slop)) return m; continue; }
+      if (m.type === 'route') { if (distSeg(p, m) < Math.max(2.4, m.s * 1.5, slop, 7 * mmPerPx())) return m; continue; }
       var b = markBox(m), g = Math.max(0, slop - Math.min(b.w, b.h) / 2);
       b = { x: b.x - g, y: b.y - g, w: b.w + g * 2, h: b.h + g * 2 };
       if (p.x >= b.x && p.x <= b.x + b.w && p.y >= b.y && p.y <= b.y + b.h) return m;
@@ -1011,7 +1028,7 @@ dialog p { margin-top: 10px; color: var(--muted); }
       if (!inPlan(p)) { if (touch) startPan(e.clientX, e.clientY); return; }
       if (!routeDraft) routeDraft = { fp: [{ x: p.x, y: p.y }], s: (state.sizes && state.sizes.route) || 1.3 };
       else routeDraft.float = { x: clampX(p.x), y: clampY(p.y) };
-      routeDraft.down = true; selected = null; $('undoBtn').disabled = false;
+      routeDraft.down = true; routeDraft.trail = []; routeDraft.startLen = routeDraft.fp.length; selected = null; $('undoBtn').disabled = false;
       renderPanel(); draw(); return;
     }
     if (tool !== 'select') {
@@ -1050,7 +1067,20 @@ dialog p { margin-top: 10px; color: var(--muted); }
     if (pan) { var st = $('stage'); st.scrollLeft = pan.sl - (e.clientX - pan.x); st.scrollTop = pan.st - (e.clientY - pan.y); return; }
     if (tap) return;
     var p = toMm(e);
-    if (routeDraft) { if (routeDraft.down || e.pointerType === 'mouse') { routeDraft.float = { x: clampX(p.x), y: clampY(p.y) }; draw(); } return; }
+    if (routeDraft) {
+      if (routeDraft.down || e.pointerType === 'mouse') {
+        var q = { x: clampX(p.x), y: clampY(p.y) }, lf = routeDraft.fp[routeDraft.fp.length - 1];
+        if (e.shiftKey) {
+          var ang = Math.round(Math.atan2(q.y - lf.y, q.x - lf.x) / (Math.PI / 4)) * (Math.PI / 4), dist = Math.hypot(q.x - lf.x, q.y - lf.y);
+          q = { x: clampX(lf.x + Math.cos(ang) * dist), y: clampY(lf.y + Math.sin(ang) * dist) };
+        } else if (routeDraft.down) {
+          var lt = routeDraft.trail.length ? routeDraft.trail[routeDraft.trail.length - 1] : lf;
+          if (Math.hypot(q.x - lt.x, q.y - lt.y) > Math.max(0.8, 3 * mmPerPx())) routeDraft.trail.push(q);
+        }
+        routeDraft.float = q; draw();
+      }
+      return;
+    }
     if (!drag || !selected) {
       if (tool === 'select') sheet.style.cursor = selected && selected.type !== 'route' && overHandle(p) ? 'nwse-resize' : 'default';
       return;
@@ -1080,8 +1110,13 @@ dialog p { margin-top: 10px; color: var(--muted); }
     if (routeDraft) {
       if (!routeDraft.down) return;
       routeDraft.down = false;
-      var fp = routeDraft.fp, last = fp[fp.length - 1], f = routeDraft.float;
-      routeDraft.float = null;
+      var fp = routeDraft.fp, last = fp[fp.length - 1], f = routeDraft.float, trail = routeDraft.trail || [];
+      routeDraft.float = null; routeDraft.trail = [];
+      if (f && trail.length > 2) {
+        straighten(simplify([last].concat(trail, [f]), Math.max(1.2, 7 * mmPerPx()))).slice(1).forEach(function (q) { fp.push(q); });
+        if (routeDraft.startLen === 1) { finishRoute(); return; }
+        $('routeDone').hidden = false; draw(); setHint(); return;
+      }
       if (f && Math.hypot(f.x - last.x, f.y - last.y) > 2.5) fp.push(f);
       else if (f && fp.length > 1) { finishRoute(); return; }
       $('routeDone').hidden = fp.length < 2;
@@ -1759,6 +1794,7 @@ dialog p { margin-top: 10px; color: var(--muted); }
     var typing = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement && document.activeElement.tagName);
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && !typing) { e.preventDefault(); undo(); return; }
     if (typing) return;
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'd' && selected) { e.preventDefault(); duplicateSelected(); return; }
     if ((e.key === 'Delete' || e.key === 'Backspace') && selected) { e.preventDefault(); deleteSelected(); return; }
     if (e.key === 'Enter' && routeDraft) { e.preventDefault(); finishRoute(); return; }
     if (e.key === 'Escape') { selected = null; setTool('select'); renderPanel(); draw(); return; }
