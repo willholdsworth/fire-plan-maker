@@ -144,7 +144,12 @@ main.wrap { padding-bottom: clamp(28px, 5vw, 56px); }
 .route::after { content: ''; position: absolute; right: 0; top: 6px; border: 14px solid transparent; border-left: 20px solid var(--green); border-right: 0; }
 .route li { position: relative; counter-increment: stop; padding-top: 58px; }
 .route li::before { content: counter(stop); position: absolute; left: 0; top: 0; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--green); color: var(--paper); font-weight: 600; box-shadow: 0 0 0 6px var(--paper); }
+.shot { display: grid; place-items: center; aspect-ratio: 297 / 210; margin-bottom: 18px; padding: 8px; border-radius: 8px; background: var(--grey); }
+.shot { overflow: hidden; }
+.shot canvas { width: auto; height: 100%; min-height: 0; max-width: 100%; aspect-ratio: 297 / 210; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.18); }
+.shot canvas.crop { aspect-ratio: 209 / 154; }
 .route h3 { font-size: 20px; }
+.end-link { flex-basis: 100%; font-size: 15px; color: var(--paper); text-underline-offset: 3px; }
 .route p { margin-top: 6px; color: var(--muted); }
 
 .split { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: clamp(32px, 6vw, 80px); padding-top: clamp(56px, 8vw, 96px); }
@@ -161,8 +166,6 @@ main.wrap { padding-bottom: clamp(28px, 5vw, 56px); }
 .faq dt { font-weight: 600; }
 .faq dd { margin-top: 6px; color: var(--muted); }
 
-.site-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; padding: 24px 0 40px; font-size: 15px; color: var(--muted); }
-.site-foot a { text-underline-offset: 3px; }
 
 .editor { position: fixed; inset: 0; z-index: 10; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; background: var(--paper); }
 .ed-top { display: flex; align-items: center; gap: 8px; padding: 8px 12px; padding-top: calc(8px + env(safe-area-inset-top, 0px)); border-bottom: 1px solid var(--line); }
@@ -308,9 +311,9 @@ dialog p { margin-top: 10px; color: var(--muted); }
   <section class="section" aria-labelledby="how">
     <h2 id="how">How it works</h2>
     <ol class="route">
-      <li><h3>Upload your floor plan</h3><p>Use a line drawing, an SVG or PDF, a scan or a photo of your building layout.</p></li>
-      <li><h3>Add the symbols</h3><p>Pick a symbol and click where it goes. Draw arrows for your escape routes.</p></li>
-      <li><h3>Download and print</h3><p>Get an A3 or A4 plan with a key, fire instructions and your assembly point.</p></li>
+      <li><div class="shot"><canvas id="shot1" class="crop" aria-hidden="true"></canvas></div><h3>Upload your floor plan</h3><p>Use a line drawing, an SVG or PDF, a scan or a photo of your building layout.</p></li>
+      <li><div class="shot"><canvas id="shot2" class="crop" aria-hidden="true"></canvas></div><h3>Add the symbols</h3><p>Pick a symbol and click where it goes. Draw arrows for your escape routes.</p></li>
+      <li><div class="shot"><canvas id="shot3" aria-hidden="true"></canvas></div><h3>Download and print</h3><p>Get an A3 or A4 plan with a key, fire instructions and your assembly point.</p></li>
     </ol>
   </section>
 
@@ -332,14 +335,8 @@ dialog p { margin-top: 10px; color: var(--muted); }
   <div class="wrap">
     <h2>Make your plan now</h2>
     <label class="btn btn-white" for="fileHero">Choose a floor plan</label>
+    <a class="end-link" href="privacy.html">Privacy</a>
   </div>
-</div>
-
-<div class="wrap">
-  <footer class="site-foot">
-    <span>Fire Plan Maker</span>
-    <a href="privacy.html">Privacy</a>
-  </footer>
 </div>
 
 <div class="editor" id="editor" hidden>
@@ -1330,6 +1327,7 @@ dialog p { margin-top: 10px; color: var(--muted); }
   function closeEditor() {
     $('editor').hidden = true;
     document.body.classList.remove('editing');
+    playHero();
     refreshResume();
   }
   function updateChrome() {
@@ -1525,12 +1523,83 @@ dialog p { margin-top: 10px; color: var(--muted); }
     ctx.strokeRect(180 * k, 44 * k, 32 * k, 48 * k);
     ctx.setLineDash([]);
   }
-  function paintHeroPreview() {
-    var c = $('dropPreview');
-    var w = c.clientWidth || 560, dpr = window.devicePixelRatio || 1;
-    c.width = Math.round(w * dpr); c.height = Math.round(w * dpr * SHEET_H / SHEET_W);
-    drawSheet(c.getContext('2d'), c.width / SHEET_W, { plan: demo, drawExtra: demoWalls });
+  var heroSteps = null, heroStart = 0, heroRaf = 0, heroSeen = true, heroLast = 0;
+  var stillMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function heroPlan(marks) { var o = {}; Object.keys(demo).forEach(function (f) { o[f] = demo[f]; }); o.marks = marks; return o; }
+  function buildHeroSteps() {
+    var rank = { here: 0, exit: 1, callpoint: 2, panel: 3, sounder: 3 }, t = 700, list = [];
+    var icons = demo.marks.filter(function (m) { return m.type !== 'label' && m.type !== 'route' && m.type !== 'assembly'; });
+    icons.sort(function (a, b) { return (rank[a.type] === undefined ? 5 : rank[a.type]) - (rank[b.type] === undefined ? 5 : rank[b.type]); });
+    icons.concat(demo.marks.filter(function (m) { return m.type === 'assembly'; }), demo.marks.filter(function (m) { return m.type === 'route'; })).forEach(function (m) {
+      var d = m.type === 'route' ? 520 : 330;
+      list.push({ m: m, t: t, d: d }); t += d;
+    });
+    list.total = t + 3200;
+    return list;
   }
+  function sizeHero() {
+    var c = $('dropPreview');
+    var w = c.clientWidth || 560, dpr = Math.min(window.devicePixelRatio || 1, 2);
+    c.width = Math.round(w * dpr); c.height = Math.round(w * dpr * SHEET_H / SHEET_W);
+    return c;
+  }
+  function drawHero(c, now) {
+    var ctx = c.getContext('2d'), k = c.width / SHEET_W;
+    var marks = demo.marks.filter(function (m) { return m.type === 'label'; }), cur = null, from = { x: 150, y: 190 };
+    heroSteps.forEach(function (st) {
+      var u = (now - st.t) / st.d;
+      if (u >= 1) { marks.push(st.m); from = st.m.type === 'route' ? { x: st.m.x2, y: st.m.y2 } : st.m; return; }
+      if (u < 0 || cur) return;
+      var e = u * u * (3 - 2 * u), m = st.m, copy = {};
+      Object.keys(m).forEach(function (f) { copy[f] = m[f]; });
+      if (m.type === 'route') {
+        copy.x2 = m.x + (m.x2 - m.x) * e; copy.y2 = m.y + (m.y2 - m.y) * e; copy.head = false;
+        if (Math.hypot(copy.x2 - m.x, copy.y2 - m.y) > 1) marks.push(copy);
+        cur = { x: copy.x2, y: copy.y2 };
+      } else {
+        var mv = Math.min(1, u / 0.6), me = mv * mv * (3 - 2 * mv);
+        cur = { x: from.x + (m.x - from.x) * me, y: from.y + (m.y - from.y) * me };
+        if (u > 0.6) { var g = (u - 0.6) / 0.4; copy.s = m.s * (g < 0.7 ? g / 0.7 * 1.25 : 1.25 - (g - 0.7) / 0.3 * 0.25); marks.push(copy); }
+      }
+    });
+    drawSheet(ctx, k, { plan: heroPlan(marks), drawExtra: demoWalls });
+    if (cur) {
+      ctx.save(); ctx.translate(cur.x * k, cur.y * k); ctx.scale(k * 0.42, k * 0.42);
+      ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, 15); ctx.lineTo(4, 11.4); ctx.lineTo(6.8, 17.6); ctx.lineTo(9.4, 16.4); ctx.lineTo(6.6, 10.4); ctx.lineTo(11.6, 10.4); ctx.closePath();
+      ctx.fillStyle = '#000'; ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.3; ctx.lineJoin = 'round'; ctx.stroke();
+      ctx.restore();
+    }
+  }
+  function heroTick(ts) {
+    heroRaf = 0;
+    if (!heroSeen || !$('editor').hidden || document.hidden) return;
+    heroRaf = requestAnimationFrame(heroTick);
+    if (ts - heroLast < 30) return;
+    heroLast = ts;
+    if (!heroStart) heroStart = ts;
+    drawHero($('dropPreview'), (ts - heroStart) % heroSteps.total);
+  }
+  function playHero() { if (!stillMotion && !heroRaf) heroRaf = requestAnimationFrame(heroTick); }
+  function paintShots() {
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    [['shot1', demo.marks.filter(function (m) { return m.type === 'label'; }), true], ['shot2', demo.marks, true], ['shot3', demo.marks, false]].forEach(function (d) {
+      var c = $(d[0]), w = Math.round((c.clientWidth || 300) * dpr);
+      var k = d[2] ? w / 209 : w / SHEET_W, off = document.createElement('canvas');
+      off.width = Math.ceil(SHEET_W * k); off.height = Math.ceil(SHEET_H * k);
+      drawSheet(off.getContext('2d'), k, { plan: heroPlan(d[1]), drawExtra: demoWalls });
+      if (d[2]) { c.width = w; c.height = Math.round(154 * k); c.getContext('2d').drawImage(off, -(PLAN.x - 1) * k, -(PLAN.y - 1) * k); }
+      else { c.width = off.width; c.height = off.height; c.getContext('2d').drawImage(off, 0, 0); }
+    });
+  }
+  function paintHeroPreview() {
+    var c = sizeHero();
+    if (!heroSteps) heroSteps = buildHeroSteps();
+    paintShots();
+    if (stillMotion) drawSheet(c.getContext('2d'), c.width / SHEET_W, { plan: demo, drawExtra: demoWalls });
+    else { drawHero(c, heroStart ? (performance.now() - heroStart) % heroSteps.total : 0); playHero(); }
+  }
+  if ('IntersectionObserver' in window) new IntersectionObserver(function (en) { heroSeen = en[0].isIntersecting; if (heroSeen) playHero(); }).observe($('dropPreview'));
+  document.addEventListener('visibilitychange', playHero);
 
   $('fileHero').addEventListener('change', function (e) { handleFile(e.target.files[0]); e.target.value = ''; });
   $('fileEditor').addEventListener('change', function (e) { handleFile(e.target.files[0]); e.target.value = ''; });
