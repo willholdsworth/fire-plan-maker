@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Fire Plan Maker | Free Fire Evacuation Plan Creator</title>
-<meta name="description" content="Mark up your own floor plan with fire exits, extinguishers and escape routes, then download it as a PDF or image. Free drawing tool.">
+<title>Fire Plan Maker | Add Safety Symbols to Your Floor Plan</title>
+<meta name="description" content="A free drawing tool. Upload your own floor plan, add exit, extinguisher and other safety symbols and route arrows, then download it as a PDF or image.">
 <link rel="canonical" href="https://fireplanmaker.com/">
 <meta name="theme-color" content="#ffffff">
 <meta name="robots" content="index, follow, noai, noimageai">
@@ -12,8 +12,8 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Fire Plan Maker">
 <meta property="og:url" content="https://fireplanmaker.com/">
-<meta property="og:title" content="Fire Plan Maker | Free fire evacuation plan creator">
-<meta property="og:description" content="Upload your floor plan, add fire exits, extinguishers and escape routes, then download it as a PDF or image.">
+<meta property="og:title" content="Fire Plan Maker | Add safety symbols to your floor plan">
+<meta property="og:description" content="A free drawing tool. Upload your floor plan, add safety symbols and route arrows, then download it as a PDF or image.">
 <meta property="og:image" content="https://fireplanmaker.com/icons/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -38,7 +38,7 @@
       "applicationCategory": "BusinessApplication",
       "operatingSystem": "Any",
       "browserRequirements": "Requires JavaScript",
-      "description": "A drawing tool for marking up your own floor plan with fire exits, extinguishers, call points and escape routes, then downloading it as a PDF or image.",
+      "description": "A drawing tool for adding safety symbols and route arrows to your own floor plan, then downloading it as a PDF or image.",
       "image": "https://fireplanmaker.com/icons/og-image.png",
       "offers": { "@type": "Offer", "price": "0", "priceCurrency": "GBP" }
     },
@@ -48,7 +48,7 @@
         { "@type": "Question", "name": "Is Fire Plan Maker free?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. The free version keeps one plan and shows adverts. A one-off payment of £1.99 unlocks unlimited plans with no adverts." } },
         { "@type": "Question", "name": "Is my floor plan uploaded anywhere?", "acceptedAnswer": { "@type": "Answer", "text": "No. Your plan is saved in your browser on your device and never leaves it." } },
         { "@type": "Question", "name": "What files can I use?", "acceptedAnswer": { "@type": "Answer", "text": "A PNG, JPG or SVG image, or a PDF. For a PDF, the first page is used. SVG line drawings stay sharp at any size." } },
-        { "@type": "Question", "name": "What does the finished plan include?", "acceptedAnswer": { "@type": "Answer", "text": "Your floor plan with the symbols you placed, a key, fire action instructions, the assembly point and a title block with the site, responsible person and review date." } },
+        { "@type": "Question", "name": "What does the finished plan include?", "acceptedAnswer": { "@type": "Answer", "text": "Your floor plan with the symbols you placed and a key. You can also add your own heading, an instructions box, an assembly point, a contact and dates." } },
         { "@type": "Question", "name": "Does this replace a fire risk assessment?", "acceptedAnswer": { "@type": "Answer", "text": "No. Fire Plan Maker is a drawing tool. It does not check your building or your plan, and the responsible person for the premises still needs a fire risk assessment." } }
       ]
     }
@@ -299,8 +299,8 @@ dialog p { margin-top: 10px; color: var(--muted); }
       <label class="btn btn-small btn-line" for="fileHero">Make a plan</label>
     </header>
     <div class="hero">
-      <h1>Make a fire evacuation plan</h1>
-      <p>Mark up the floor plan you already have with fire safety symbols and escape routes, then download it. No drawing software and nothing to install.</p>
+      <h1>Add safety symbols to your floor plan</h1>
+      <p>Upload the floor plan you already have, drop on symbols and route arrows, then download it. No drawing software and nothing to install.</p>
       <div class="hero-actions">
         <label class="btn btn-white" for="fileHero">Choose a floor plan</label>
         <span id="resume" hidden><button type="button" class="btn btn-line" id="openPlan">Open your plan</button></span>
@@ -323,12 +323,12 @@ dialog p { margin-top: 10px; color: var(--muted); }
 <div class="wrap">
   <div class="split">
     <section aria-labelledby="why">
-      <h2 id="why">Sort your fire plan today</h2>
+      <h2 id="why">Mark up a floor plan in minutes</h2>
       <p class="sym-list">For offices, shops, cafes, workshops, rented homes, holiday lets, halls and clubs.</p>
     </section>
     <dl class="faq why">
       <div><dt>You don't have to redraw the building</dt><dd>Use the floor plan you already have. A drawing from the landlord, a scan or even a photo will do.</dd></div>
-      <div><dt>Clear and easy to read</dt><dd>Recognisable safety symbols, a key, fire instructions and your assembly point, laid out so people can read it at a glance.</dd></div>
+      <div><dt>Clear and easy to read</dt><dd>Recognisable symbols and a key that fills itself in, laid out on a tidy A3 or A4 sheet.</dd></div>
       <div><dt>Changes take a minute</dt><dd>Moved an extinguisher or changed a room? Open your plan, move the symbol and download it again.</dd></div>
     </dl>
   </div>
@@ -337,8 +337,8 @@ dialog p { margin-top: 10px; color: var(--muted); }
     <h2 id="how">How it works</h2>
     <ol class="route">
       <li><div class="shot"><canvas id="shot1" class="crop" aria-hidden="true"></canvas></div><h3>Upload your floor plan</h3><p>Use a line drawing, an SVG or PDF, a scan or a photo of your building layout.</p></li>
-      <li><div class="shot"><canvas id="shot2" class="crop" aria-hidden="true"></canvas></div><h3>Add the symbols</h3><p>Pick a symbol and click where it goes. Draw arrows for your escape routes.</p></li>
-      <li><div class="shot"><canvas id="shot3" aria-hidden="true"></canvas></div><h3>Download</h3><p>Get an A3 or A4 PDF or image with a key, your fire instructions and your assembly point.</p></li>
+      <li><div class="shot"><canvas id="shot2" class="crop" aria-hidden="true"></canvas></div><h3>Add the symbols</h3><p>Pick a symbol and click where it goes. Draw arrows for routes.</p></li>
+      <li><div class="shot"><canvas id="shot3" aria-hidden="true"></canvas></div><h3>Download</h3><p>Get an A3 or A4 PDF or image with a key of the symbols you used.</p></li>
     </ol>
   </section>
 
@@ -350,7 +350,7 @@ dialog p { margin-top: 10px; color: var(--muted); }
       <div><dt>Is Fire Plan Maker free?</dt><dd>Yes. The free version keeps one plan and shows adverts. A one-off payment of £1.99 unlocks unlimited plans with no adverts.</dd></div>
       <div><dt>Is my floor plan uploaded anywhere?</dt><dd>No. Your plan is saved in your browser on your device and never leaves it.</dd></div>
       <div><dt>What files can I use?</dt><dd>A PNG, JPG or SVG image, or a PDF. For a PDF, the first page is used. SVG line drawings stay sharp at any size.</dd></div>
-      <div><dt>What does the finished plan include?</dt><dd>Your floor plan with the symbols you placed, a key, fire action instructions, the assembly point and a title block with the site, responsible person and review date.</dd></div>
+      <div><dt>What does the finished plan include?</dt><dd>Your floor plan with the symbols you placed and a key. You can also add your own heading, an instructions box, an assembly point, a contact and dates.</dd></div>
       <div><dt>Does this replace a fire risk assessment?</dt><dd>No. Fire Plan Maker is a drawing tool. It does not check your building or your plan, and the responsible person for the premises still needs a fire risk assessment.</dd></div>
     </dl>
   </div>
@@ -692,7 +692,7 @@ dialog p { margin-top: 10px; color: var(--muted); }
     }, 400);
   }
 
-  var FIELDS = ['site', 'title', 'assembly', 'person', 'date', 'review', 'steps', 'custom', 'sizes', 'paper', 'turns', 'stepText'];
+  var FIELDS = ['site', 'title', 'assembly', 'person', 'date', 'review', 'steps', 'custom', 'sizes', 'paper', 'turns', 'stepText', 'stepHead', 'heading'];
   function snapshot() {
     var s = { marks: state.marks };
     FIELDS.forEach(function (f) { s[f] = state[f]; });
@@ -807,14 +807,14 @@ dialog p { margin-top: 10px; color: var(--muted); }
     var hair = Math.max(1, 0.3 * k);
 
     ctx.fillStyle = GREEN; ctx.fillRect(8 * k, 8 * k, 281 * k, 14 * k);
-    drawIcon(ctx, 'exit', 15 * k, 15 * k, 9 * k);
-    text(ctx, 'FIRE EVACUATION PLAN', 22 * k, 15.2 * k, 7 * k, '700', '#fff', 'left', 'middle');
-    var site = (st.site || '').trim(), title = (st.title || '').trim();
-    if (site && title) {
-      text(ctx, site, 285 * k, 13 * k, 4 * k, '700', '#fff', 'right', 'middle');
-      text(ctx, title, 285 * k, 18.3 * k, 3.4 * k, '500', '#fff', 'right', 'middle');
-    } else if (site || title) {
-      text(ctx, site || title, 285 * k, 15.2 * k, 4.4 * k, '700', '#fff', 'right', 'middle');
+    var head = (st.heading || '').trim(), site = (st.site || '').trim(), title = (st.title || '').trim();
+    var left = head || site, r1 = head ? site : '', r2 = title;
+    if (left) { ctx.font = '700 ' + 6.4 * k + 'px ' + FONT; text(ctx, fit(ctx, left, 170 * k), 13 * k, 15.2 * k, 6.4 * k, '700', '#fff', 'left', 'middle'); }
+    if (r1 && r2) {
+      text(ctx, r1, 285 * k, 13 * k, 4 * k, '700', '#fff', 'right', 'middle');
+      text(ctx, r2, 285 * k, 18.3 * k, 3.4 * k, '500', '#fff', 'right', 'middle');
+    } else if (r1 || r2) {
+      text(ctx, r1 || r2, 285 * k, 15.2 * k, 4.4 * k, '700', '#fff', 'right', 'middle');
     }
 
     ctx.strokeStyle = '#000'; ctx.lineWidth = hair;
@@ -870,7 +870,7 @@ dialog p { margin-top: 10px; color: var(--muted); }
       steps.forEach(function (s, i) { wrap(ctx, s, (w - 10) * k).forEach(function (ln, j) { if (lines.length < 18) lines.push({ n: j === 0 ? String(i + 1) : '', t: ln }); }); });
       var boxH = 7 + 2 + lines.length * 3.7 + 1.5;
       ctx.fillStyle = RED; ctx.fillRect(x * k, y * k, w * k, 7 * k);
-      text(ctx, 'IN CASE OF FIRE', (x + 3) * k, (y + 3.7) * k, 3.6 * k, '700', '#fff', 'left', 'middle');
+      text(ctx, String(typeof st.stepHead === 'string' ? st.stepHead : 'IN CASE OF FIRE').toUpperCase(), (x + 3) * k, (y + 3.7) * k, 3.6 * k, '700', '#fff', 'left', 'middle');
       ctx.strokeStyle = RED; ctx.lineWidth = Math.max(1, 0.5 * k); ctx.strokeRect(x * k, y * k, w * k, boxH * k);
       lines.forEach(function (l, i) {
         var ly = y + 7 + 3.6 + i * 3.7;
@@ -882,7 +882,8 @@ dialog p { margin-top: 10px; color: var(--muted); }
     text(ctx, 'KEY', x * k, (y + 2.6) * k, 3.6 * k, '700', '#000', 'left', 'middle');
     y += 7;
     var used = SYMBOLS.concat(customList(st)).filter(function (s) { return s.id !== 'label' && st.marks.some(function (m) { return m.type === s.id; }); });
-    var bottom = COL.y + COL.h - 21;
+    var hasAsm = !!(st.assembly || '').trim();
+    var bottom = COL.y + COL.h - (hasAsm ? 21 : 2);
     if (!used.length) text(ctx, 'Symbols you add are listed here.', x * k, (y + 1) * k, 2.7 * k, '400', '#888', 'left', 'middle');
     var rows = Math.max(1, Math.floor((bottom - y) / 5.8));
     var cols = used.length > rows ? 2 : 1, colW = w / cols, icon = cols === 2 ? 4.2 : 4.8, fs = cols === 2 ? 2.35 : 2.8;
@@ -897,19 +898,20 @@ dialog p { margin-top: 10px; color: var(--muted); }
       text(ctx, name, (ix + icon + 2) * k, iy * k, fs * k, '500', '#000', 'left', 'middle');
     });
 
+    if (!hasAsm) return;
     var by = COL.y + COL.h - 18;
     ctx.fillStyle = GREEN; ctx.fillRect(x * k, by * k, w * k, 18 * k);
     drawIcon(ctx, 'assembly', (x + 6.5) * k, (by + 9) * k, 10 * k);
     ctx.strokeStyle = '#fff'; ctx.lineWidth = hair; ctx.strokeRect((x + 1.5) * k, (by + 4) * k, 10 * k, 10 * k);
     text(ctx, 'ASSEMBLY POINT', (x + 14) * k, (by + 5) * k, 3.2 * k, '700', '#fff', 'left', 'middle');
     ctx.font = '600 ' + 3 * k + 'px ' + FONT;
-    wrap(ctx, st.assembly || 'Add your assembly point', (w - 16) * k).slice(0, 3).forEach(function (ln, i) {
+    wrap(ctx, st.assembly, (w - 16) * k).slice(0, 3).forEach(function (ln, i) {
       text(ctx, ln, (x + 14) * k, (by + 9.4 + i * 3.6) * k, 3 * k, '500', '#fff', 'left', 'middle');
     });
   }
 
   function drawTitleBlock(ctx, k, st) {
-    var cells = [['SITE', st.site, 72], ['PLAN', st.title, 52], ['RESPONSIBLE PERSON', st.person, 72], ['DATE', nice(st.date), 40], ['REVIEW BY', nice(st.review), 45]];
+    var cells = [['SITE', st.site, 72], ['PLAN', st.title, 52], ['CONTACT', st.person, 72], ['DATE', nice(st.date), 40], ['REVIEW BY', nice(st.review), 45]];
     var x = TB.x, hair = Math.max(1, 0.3 * k);
     ctx.strokeStyle = '#000'; ctx.lineWidth = hair;
     ctx.strokeRect(TB.x * k, TB.y * k, TB.w * k, TB.h * k);
@@ -1318,10 +1320,11 @@ dialog p { margin-top: 10px; color: var(--muted); }
       return;
     }
     p.appendChild(el('h2', { text: 'Plan details' }));
+    p.appendChild(field('Heading', 'fHeading', state.heading || '', function (v) { state.heading = v; }, 'text', 'Optional'));
     p.appendChild(field('Site name', 'fSite', state.site, function (v) { state.site = v; }, 'text', 'Unit 4, Mill Lane'));
     p.appendChild(field('Plan name', 'fTitle', state.title, function (v) { state.title = v; }, 'text', 'Ground floor'));
-    p.appendChild(field('Assembly point', 'fAssembly', state.assembly, function (v) { state.assembly = v; }, 'text', 'Front car park'));
-    p.appendChild(field('Responsible person', 'fPerson', state.person, function (v) { state.person = v; }, 'text', 'Name and phone number'));
+    p.appendChild(field('Assembly point', 'fAssembly', state.assembly, function (v) { state.assembly = v; }, 'text', 'Optional'));
+    p.appendChild(field('Contact', 'fPerson', state.person, function (v) { state.person = v; }, 'text', 'Optional'));
     p.appendChild(el('div', { class: 'two' }, [
       field('Date', 'fDate', state.date, function (v) { state.date = v; }, 'date'),
       field('Review by', 'fReview', state.review, function (v) { state.review = v; }, 'date')
@@ -1329,13 +1332,14 @@ dialog p { margin-top: 10px; color: var(--muted); }
     var cb = el('input', { type: 'checkbox', id: 'fSteps' });
     cb.checked = state.steps !== false;
     cb.addEventListener('change', function () { remember(); state.steps = cb.checked; renderPanel(); draw(); scheduleSave(); });
-    p.appendChild(el('label', { class: 'check', for: 'fSteps' }, [cb, document.createTextNode('Show fire instructions')]));
+    p.appendChild(el('label', { class: 'check', for: 'fSteps' }, [cb, document.createTextNode('Add an instructions box')]));
     if (state.steps !== false) {
-      var ta = el('textarea', { id: 'fStepText', rows: '6', 'aria-label': 'Fire instructions, one per line' }), taFresh = true;
+      var ta = el('textarea', { id: 'fStepText', rows: '6', 'aria-label': 'Instructions, one per line' }), taFresh = true;
       ta.value = typeof state.stepText === 'string' ? state.stepText : STEPS.join('\n');
+      p.appendChild(field('Box heading', 'fStepHead', typeof state.stepHead === 'string' ? state.stepHead : 'IN CASE OF FIRE', function (v) { state.stepHead = v; }, 'text'));
       ta.addEventListener('input', function () { if (taFresh) { remember(); taFresh = false; } state.stepText = ta.value; draw(); scheduleSave(); });
       ta.addEventListener('change', function () { taFresh = true; });
-      p.appendChild(el('div', { class: 'field' }, [el('label', { for: 'fStepText', text: 'Your fire instructions, one per line' }), ta]));
+      p.appendChild(el('div', { class: 'field' }, [el('label', { for: 'fStepText', text: 'Your instructions, one per line' }), ta]));
     }
     p.appendChild(el('div', { class: 'field' }, [el('label', { text: 'Paper size' }), el('div', { class: 'seg' }, ['A3', 'A4'].map(function (sz) {
       return el('button', { type: 'button', class: 'btn btn-small', id: 'paper' + sz, 'aria-pressed': paperOf(state) === sz ? 'true' : 'false', text: sz, onclick: function () {
@@ -1508,7 +1512,7 @@ dialog p { margin-top: 10px; color: var(--muted); }
 
   function newPlan(image) {
     var now = new Date(), later = new Date(now); later.setFullYear(now.getFullYear() + 1);
-    return { id: uid(), image: image, site: '', title: '', assembly: '', person: '', date: iso(now), review: iso(later), steps: true, paper: 'A3', custom: [], sizes: {}, marks: [], created: Date.now(), updated: Date.now() };
+    return { id: uid(), image: image, site: '', title: '', assembly: '', person: '', date: iso(now), review: iso(later), steps: false, stepText: '', stepHead: 'Instructions', heading: '', paper: 'A3', custom: [], sizes: {}, marks: [], created: Date.now(), updated: Date.now() };
   }
 
   function handleFile(file) {
@@ -1692,7 +1696,7 @@ dialog p { margin-top: 10px; color: var(--muted); }
   }
 
   function fileName(ext) {
-    var base = [state.site, state.title].filter(Boolean).join(' ').trim() || 'fire evacuation plan';
+    var base = [state.site, state.title].filter(Boolean).join(' ').trim() || 'floor plan';
     return base.replace(/[^\w\s-]+/g, '').replace(/\s+/g, '-').toLowerCase() + '.' + ext;
   }
   function renderExport() {
@@ -1880,7 +1884,7 @@ dialog p { margin-top: 10px; color: var(--muted); }
   }
 
   var demo = {
-    site: 'Unit 4, Mill Lane', title: 'Ground floor', assembly: 'Staff car park, by the main gate', person: 'J. Smith, 01234 567890', date: '2026-12-13', review: '2027-12-13', steps: true,
+    site: 'Unit 4, Mill Lane', title: 'Ground floor', assembly: 'Staff car park, by the main gate', person: 'J. Smith, 01234 567890', date: '2026-12-13', review: '2027-12-13', steps: false,
     marks: [
       { type: 'route', x: 43, y: 64, x2: 43, y2: 101, s: 1.3, head: false },
       { type: 'route', x: 43, y: 101, x2: 178, y2: 101, s: 1.3, head: false },
