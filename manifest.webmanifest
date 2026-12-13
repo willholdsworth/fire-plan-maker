@@ -1,7 +1,7 @@
 {
   "name": "Fire Plan Maker",
   "short_name": "Fire Plans",
-  "description": "Add safety symbols to your own floor plan.",
+  "description": "Add fire plan symbols to your own floor plan.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
