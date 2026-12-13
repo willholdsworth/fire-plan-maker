@@ -1,4 +1,4 @@
-var CACHE = 'fpm-v2';
+var CACHE = 'fpm-v3';
 var CORE = ['./', 'index.html', 'privacy.html', 'manifest.webmanifest', 'icons/logo.svg', 'icons/icon-192.png', 'icons/icon-512.png'];
 
 self.addEventListener('install', function (e) {
