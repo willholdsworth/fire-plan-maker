@@ -1,0 +1,1281 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Fire Plan Maker | Free Fire Evacuation Plan Creator</title>
+<meta name="description" content="Make a fire evacuation plan from your own floor plan. Upload an image or PDF, add fire exits, extinguishers and escape routes, then download it ready to print. Free.">
+<meta name="theme-color" content="#ffffff">
+<meta name="google-adsense-account" content="ca-pub-9444116044975767">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Fire Plan Maker">
+<meta property="og:title" content="Fire Plan Maker | Free fire evacuation plan creator">
+<meta property="og:description" content="Upload your floor plan, add fire exits, extinguishers and escape routes, then download it ready to print.">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='5' fill='%2300843D'/%3E%3Cpath d='M9 24 L21 12 M21 12 h-7 M21 12 v7' stroke='%23fff' stroke-width='3.4' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@400;500&display=swap" rel="stylesheet">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "name": "Fire Plan Maker",
+      "applicationCategory": "BusinessApplication",
+      "operatingSystem": "Any",
+      "browserRequirements": "Requires JavaScript",
+      "description": "Make a fire evacuation plan from your own floor plan. Add fire exits, extinguishers, call points and escape routes, then download it ready to print.",
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "GBP" },
+      "author": { "@type": "Person", "name": "Will Holdsworth", "url": "https://www.willholdsworth.com/" }
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        { "@type": "Question", "name": "Is Fire Plan Maker free?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. The free version keeps one plan and shows adverts. Supporters get unlimited plans with no adverts." } },
+        { "@type": "Question", "name": "Is my floor plan uploaded anywhere?", "acceptedAnswer": { "@type": "Answer", "text": "No. Your plan is saved in your browser on your device and never leaves it." } },
+        { "@type": "Question", "name": "What files can I use?", "acceptedAnswer": { "@type": "Answer", "text": "A PNG or JPG image, or a PDF. For a PDF, the first page is used." } },
+        { "@type": "Question", "name": "Does this replace a fire risk assessment?", "acceptedAnswer": { "@type": "Answer", "text": "No. A fire plan shows where equipment and escape routes are. The responsible person for the premises still needs a fire risk assessment." } }
+      ]
+    }
+  ]
+}
+</script>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --ink: #000000;
+  --paper: #ffffff;
+  --grey: #f3f4f4;
+  --line: rgba(0, 0, 0, 0.12);
+  --muted: #5c5f62;
+  --red: #c8102e;
+  --green: #00843d;
+  --blue: #1f5aa6;
+  --display: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+  --text: 'Barlow', system-ui, sans-serif;
+}
+
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { font-family: var(--text); font-size: 18px; line-height: 1.5; color: var(--ink); background: var(--paper); -webkit-font-smoothing: antialiased; }
+img, canvas { display: block; }
+a { color: inherit; }
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+[hidden] { display: none !important; }
+body.editing { overflow: hidden; }
+
+h1, h2, h3 { font-family: var(--display); font-weight: 400; text-transform: uppercase; line-height: 0.95; letter-spacing: 0.01em; text-wrap: balance; }
+
+.wrap { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
+
+.site-top { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 0; }
+.brand { display: inline-flex; align-items: center; gap: 10px; font-family: var(--display); font-size: 22px; text-transform: uppercase; letter-spacing: 0.04em; text-decoration: none; }
+.brand-mark { width: 32px; height: 32px; }
+
+.hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: clamp(28px, 5vw, 64px); align-items: center; padding: clamp(24px, 5vw, 64px) 0 clamp(48px, 7vw, 88px); }
+.hero h1 { font-size: clamp(3.4rem, 9.4vw, 8rem); }
+.hero p { margin-top: 20px; max-width: 26em; font-size: clamp(1.05rem, 1.9vw, 1.3rem); }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 48px; padding: 10px 22px;
+  border: 2px solid var(--ink); border-radius: 8px; background: var(--paper);
+  font-family: var(--display); font-size: 18px; letter-spacing: 0.04em; text-transform: uppercase; text-decoration: none;
+}
+.btn:hover { background: var(--grey); }
+.btn-go { background: var(--green); border-color: var(--green); color: var(--paper); }
+.btn-go:hover { background: #006c32; }
+.btn-small { min-height: 38px; padding: 6px 14px; font-size: 16px; }
+.hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+
+.drop {
+  position: relative; display: block; width: 100%; aspect-ratio: 297 / 210;
+  border: 2px dashed rgba(0, 0, 0, 0.3); border-radius: 10px; background: var(--paper);
+  cursor: pointer; overflow: hidden; transition: border-color 0.2s ease, background 0.2s ease;
+}
+.drop:hover, .drop.over { border-color: var(--green); background: #f6fbf8; }
+.drop input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.drop canvas { width: 100%; height: 100%; }
+.drop-label {
+  position: absolute; left: 50%; bottom: 9%; transform: translateX(-50%);
+  padding: 10px 20px; border-radius: 8px; background: var(--green); color: var(--paper);
+  font-family: var(--display); font-size: 20px; letter-spacing: 0.04em; text-transform: uppercase; white-space: nowrap;
+  pointer-events: none;
+}
+.drop-hint { margin-top: 10px; text-align: center; font-size: 15px; color: var(--muted); }
+
+.ad { padding: 8px 0 12px; background: var(--grey); text-align: center; }
+.ad-label { display: block; margin-bottom: 4px; font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.ad-unit { display: block; margin: 0 auto; width: 320px; height: 50px; }
+@media (min-width: 500px) { .ad-unit { width: 468px; height: 60px; } }
+@media (min-width: 800px) { .ad-unit { width: 728px; height: 90px; } }
+
+.section { padding: clamp(56px, 8vw, 96px) 0 0; }
+.section h2 { font-size: clamp(2.2rem, 5vw, 3.6rem); }
+
+.steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; margin-top: 32px; list-style: none; counter-reset: step; }
+.steps li { counter-increment: step; padding-top: 18px; border-top: 3px solid var(--ink); }
+.steps li::before { content: counter(step); display: block; font-family: var(--display); font-size: 44px; line-height: 1; color: var(--green); }
+.steps h3 { margin-top: 10px; font-size: 26px; }
+.steps p { margin-top: 8px; color: var(--muted); }
+
+.symbol-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px 24px; margin-top: 32px; }
+.symbol-grid div { display: flex; align-items: center; gap: 12px; font-size: 16px; }
+.symbol-grid canvas { width: 36px; height: 36px; flex: none; }
+
+.faq { margin-top: 28px; max-width: 760px; }
+.faq div { padding: 20px 0; border-top: 1px solid var(--line); }
+.faq dt { font-weight: 600; }
+.faq dd { margin-top: 6px; color: var(--muted); }
+
+.site-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; margin-top: clamp(56px, 8vw, 96px); padding: 24px 0 40px; border-top: 1px solid var(--line); font-size: 15px; color: var(--muted); }
+.site-foot a { text-underline-offset: 3px; }
+
+.editor { position: fixed; inset: 0; z-index: 10; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; background: var(--paper); }
+.ed-top { display: flex; align-items: center; gap: 8px; padding: 8px 12px; padding-top: calc(8px + env(safe-area-inset-top, 0px)); border-bottom: 1px solid var(--line); }
+.ed-top .brand { font-size: 20px; margin-right: auto; }
+.ed-top .brand-mark { width: 28px; height: 28px; }
+.icon-btn { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border: 1px solid var(--line); border-radius: 8px; background: var(--paper); }
+.icon-btn:hover { background: var(--grey); }
+.icon-btn svg { width: 20px; height: 20px; }
+.icon-btn:disabled { opacity: 0.35; cursor: default; }
+
+.ed-main { display: grid; grid-template-columns: 216px minmax(0, 1fr) 272px; min-height: 0; }
+.palette { overflow-y: auto; padding: 12px; border-right: 1px solid var(--line); }
+.pal-group + .pal-group { margin-top: 14px; }
+.pal-title { margin: 0 0 6px 4px; font-family: var(--display); font-size: 15px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.tool { display: flex; align-items: center; gap: 10px; width: 100%; padding: 6px 8px; border: 1px solid transparent; border-radius: 8px; background: none; text-align: left; font-size: 15px; line-height: 1.2; }
+.tool:hover { background: var(--grey); }
+.tool[aria-pressed="true"] { border-color: var(--ink); background: var(--grey); }
+.tool canvas { width: 28px; height: 28px; flex: none; }
+
+.stage { position: relative; overflow: auto; background: #e6e8e8; }
+.stage-inner { display: grid; place-items: center; min-width: 100%; min-height: 100%; padding: 16px; }
+#sheet { background: var(--paper); box-shadow: 0 1px 4px rgba(0, 0, 0, 0.18); touch-action: none; }
+.zoom { position: sticky; left: 12px; bottom: 12px; display: inline-flex; gap: 6px; margin: -64px 0 12px 12px; }
+
+.panel { overflow-y: auto; padding: 16px; border-left: 1px solid var(--line); }
+.panel h2 { font-size: 26px; }
+.field { margin-top: 14px; }
+.field label { display: block; margin-bottom: 4px; font-size: 14px; font-weight: 500; color: var(--muted); }
+.field input[type="text"], .field input[type="date"] { width: 100%; padding: 9px 11px; border: 1px solid rgba(0, 0, 0, 0.3); border-radius: 8px; background: var(--paper); }
+.field input[type="range"] { width: 100%; accent-color: var(--green); }
+.panel-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+.btn-danger { border-color: var(--red); color: var(--red); }
+
+.plans { list-style: none; margin-top: 12px; max-height: 50vh; overflow-y: auto; }
+.plans li { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-top: 1px solid var(--line); }
+.plans li span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+dialog { width: min(440px, calc(100vw - 32px)); margin: auto; padding: 24px; border: 0; border-radius: 12px; box-shadow: 0 10px 40px rgba(0, 0, 0, 0.25); }
+dialog::backdrop { background: rgba(0, 0, 0, 0.45); }
+dialog h2 { font-size: 30px; }
+dialog p { margin-top: 10px; color: var(--muted); }
+.dlg-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+
+.toast { position: fixed; left: 50%; bottom: 24px; z-index: 30; transform: translateX(-50%); padding: 10px 18px; border-radius: 8px; background: var(--ink); color: var(--paper); font-size: 15px; }
+
+@media (max-width: 1000px) {
+  .ed-main { grid-template-columns: 76px minmax(0, 1fr) 240px; }
+  .tool span { display: none; }
+  .tool { justify-content: center; }
+  .pal-title { display: none; }
+}
+@media (max-width: 760px) {
+  body { font-size: 17px; }
+  .hero { grid-template-columns: minmax(0, 1fr); }
+  .steps { grid-template-columns: minmax(0, 1fr); }
+  .ed-main { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto auto; }
+  .stage { grid-row: 1; }
+  .palette { grid-row: 2; display: flex; align-items: center; gap: 4px; overflow-x: auto; overflow-y: hidden; padding: 6px 8px; border-right: 0; border-top: 1px solid var(--line); }
+  .panel { grid-row: 3; }
+  .pal-group { display: contents; }
+  .tool { flex: none; width: 46px; height: 46px; padding: 6px; }
+  .panel { max-height: 34vh; border-left: 0; border-top: 1px solid var(--line); padding: 12px 16px; }
+  .panel h2 { font-size: 22px; }
+  .ed-top .brand span { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; }
+}
+@media print {
+  body > *:not(#printArea) { display: none !important; }
+}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header class="site-top">
+    <a class="brand" href="./">
+      <canvas class="brand-mark" data-icon="route-mark" width="64" height="64" aria-hidden="true"></canvas>
+      <span>Fire Plan Maker</span>
+    </a>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div>
+        <h1>Fire plan maker</h1>
+        <p>Upload your floor plan, add fire exits, extinguishers and escape routes, then download it ready to print.</p>
+        <div class="hero-actions" id="resume" hidden>
+          <button type="button" class="btn btn-go" id="openPlan">Open your plan</button>
+        </div>
+      </div>
+      <div>
+        <label class="drop" id="drop">
+          <canvas id="dropPreview" aria-hidden="true"></canvas>
+          <span class="drop-label">Choose a floor plan</span>
+          <input type="file" id="fileHero" accept="image/png,image/jpeg,image/webp,application/pdf" aria-label="Choose a floor plan">
+        </label>
+        <p class="drop-hint">PNG, JPG or PDF. It stays on your device.</p>
+      </div>
+    </section>
+  </main>
+</div>
+
+<aside class="ad" data-ad hidden aria-label="Advertisement"><span class="ad-label">Advertisement</span></aside>
+
+<div class="wrap">
+  <section class="section" aria-labelledby="how">
+    <h2 id="how">How it works</h2>
+    <ol class="steps">
+      <li><h3>Upload your floor plan</h3><p>Use a drawing, a scan or a photo of your building layout.</p></li>
+      <li><h3>Mark it up</h3><p>Place fire exits, extinguishers, call points and escape routes where they are.</p></li>
+      <li><h3>Download and print</h3><p>Get a print ready plan with a key, ready to put on the wall.</p></li>
+    </ol>
+  </section>
+
+  <section class="section" aria-labelledby="sym">
+    <h2 id="sym">Symbols included</h2>
+    <div class="symbol-grid" id="symbolGrid"></div>
+  </section>
+
+  <section class="section" aria-labelledby="faqs">
+    <h2 id="faqs">Questions</h2>
+    <dl class="faq">
+      <div><dt>Is Fire Plan Maker free?</dt><dd>Yes. The free version keeps one plan and shows adverts. Supporters get unlimited plans with no adverts.</dd></div>
+      <div><dt>Is my floor plan uploaded anywhere?</dt><dd>No. Your plan is saved in your browser on your device and never leaves it.</dd></div>
+      <div><dt>What files can I use?</dt><dd>A PNG or JPG image, or a PDF. For a PDF, the first page is used.</dd></div>
+      <div><dt>Does this replace a fire risk assessment?</dt><dd>No. A fire plan shows where equipment and escape routes are. The responsible person for the premises still needs a fire risk assessment.</dd></div>
+    </dl>
+  </section>
+
+  <footer class="site-foot">
+    <span>Made by <a href="https://www.willholdsworth.com/">Will Holdsworth</a></span>
+    <a href="privacy.html">Privacy</a>
+  </footer>
+</div>
+
+<div class="editor" id="editor" hidden>
+  <div class="ed-top">
+    <button type="button" class="brand" id="goHome" aria-label="Back to home" style="border:0;background:none;padding:0">
+      <canvas class="brand-mark" data-icon="route-mark" width="64" height="64" aria-hidden="true"></canvas>
+      <span>Fire Plan Maker</span>
+    </button>
+    <button type="button" class="icon-btn" id="undoBtn" aria-label="Undo" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg></button>
+    <button type="button" class="btn btn-small" id="plansBtn">New plan</button>
+    <button type="button" class="btn btn-small" id="unlockBtn" hidden>Go unlimited</button>
+    <button type="button" class="btn btn-small" id="printBtn">Print</button>
+    <button type="button" class="btn btn-small btn-go" id="downloadBtn">Download</button>
+  </div>
+  <div class="ed-main">
+    <nav class="palette" id="palette" aria-label="Symbols"></nav>
+    <div class="stage" id="stage">
+      <div class="stage-inner"><canvas id="sheet" aria-label="Fire plan sheet"></canvas></div>
+      <div class="zoom">
+        <button type="button" class="icon-btn" id="zoomOut" aria-label="Zoom out"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14"/></svg></button>
+        <button type="button" class="icon-btn" id="zoomIn" aria-label="Zoom in"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+      </div>
+    </div>
+    <aside class="panel" id="panel"></aside>
+  </div>
+  <aside class="ad" data-ad hidden aria-label="Advertisement"><span class="ad-label">Advertisement</span></aside>
+  <input type="file" id="fileEditor" accept="image/png,image/jpeg,image/webp,application/pdf" hidden>
+</div>
+
+<dialog id="dlg"></dialog>
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script>
+(function () {
+  'use strict';
+
+  var CONFIG = {
+    adClient: 'ca-pub-9444116044975767',
+    adSlot: '8997467586',
+    supportUrl: '',
+    unlockCode: ''
+  };
+
+  var SHEET_W = 297, SHEET_H = 210;
+  var PLAN = { x: 8, y: 26, w: 209, h: 176 };
+  var COL = { x: 223, y: 26, w: 66, h: 176 };
+  var GREEN = '#00843d', RED = '#c8102e', BLUE = '#1f5aa6';
+  var DISPLAY = '"Barlow Condensed", "Arial Narrow", sans-serif';
+  var TEXT = '"Barlow", Arial, sans-serif';
+
+  var SYMBOLS = [
+    { id: 'exit', name: 'Fire exit', group: 'Escape' },
+    { id: 'route', name: 'Escape route', group: 'Escape', tool: 'route' },
+    { id: 'assembly', name: 'Assembly point', group: 'Escape' },
+    { id: 'here', name: 'You are here', group: 'Escape' },
+    { id: 'ext-water', name: 'Extinguisher, water', group: 'Extinguishers', band: '#c8102e' },
+    { id: 'ext-foam', name: 'Extinguisher, foam', group: 'Extinguishers', band: '#f1dfa4' },
+    { id: 'ext-co2', name: 'Extinguisher, CO2', group: 'Extinguishers', band: '#000000' },
+    { id: 'ext-powder', name: 'Extinguisher, powder', group: 'Extinguishers', band: '#1f5aa6' },
+    { id: 'ext-wet', name: 'Extinguisher, wet chemical', group: 'Extinguishers', band: '#f2c200' },
+    { id: 'ext-mist', name: 'Extinguisher, water mist', group: 'Extinguishers', band: '#ffffff' },
+    { id: 'callpoint', name: 'Fire alarm call point', group: 'Equipment' },
+    { id: 'sounder', name: 'Fire alarm sounder', group: 'Equipment' },
+    { id: 'panel', name: 'Fire alarm panel', group: 'Equipment' },
+    { id: 'blanket', name: 'Fire blanket', group: 'Equipment' },
+    { id: 'light', name: 'Emergency light', group: 'Equipment' },
+    { id: 'door', name: 'Fire door, keep shut', group: 'Equipment' },
+    { id: 'firstaid', name: 'First aid', group: 'Equipment' },
+    { id: 'label', name: 'Text label', group: 'Text', tool: 'label' }
+  ];
+  var BY_ID = {};
+  SYMBOLS.forEach(function (s) { BY_ID[s.id] = s; });
+
+  var $ = function (id) { return document.getElementById(id); };
+  var supporter = false;
+  try { supporter = localStorage.getItem('fpm-supporter') === '1'; } catch (e) {}
+
+  function rr(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+  function tile(ctx, color) { rr(ctx, -0.5, -0.5, 1, 1, 0.12); ctx.fillStyle = color; ctx.fill(); }
+  function disc(ctx, x, y, r, color) { ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fillStyle = color; ctx.fill(); }
+  function poly(ctx, pts, color) {
+    ctx.beginPath(); ctx.moveTo(pts[0], pts[1]);
+    for (var i = 2; i < pts.length; i += 2) ctx.lineTo(pts[i], pts[i + 1]);
+    ctx.closePath(); ctx.fillStyle = color; ctx.fill();
+  }
+  function lines(ctx, paths, color, w) {
+    ctx.strokeStyle = color; ctx.lineWidth = w; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    paths.forEach(function (p) {
+      ctx.beginPath(); ctx.moveTo(p[0], p[1]);
+      for (var i = 2; i < p.length; i += 2) ctx.lineTo(p[i], p[i + 1]);
+      ctx.stroke();
+    });
+  }
+
+  function drawGlyph(ctx, id) {
+    var sym = BY_ID[id];
+    if (sym && sym.band) {
+      tile(ctx, RED);
+      ctx.fillStyle = '#fff';
+      rr(ctx, -0.13, -0.17, 0.26, 0.55, 0.08); ctx.fill();
+      ctx.fillRect(-0.05, -0.28, 0.1, 0.12);
+      lines(ctx, [[-0.08, -0.31, 0.16, -0.36], [0.05, -0.24, 0.22, -0.12, 0.25, 0.16]], '#fff', 0.05);
+      ctx.fillStyle = sym.band; ctx.fillRect(-0.13, -0.05, 0.26, 0.15);
+      ctx.strokeStyle = '#000'; ctx.lineWidth = 0.025; ctx.strokeRect(-0.13, -0.05, 0.26, 0.15);
+      return;
+    }
+    switch (id) {
+      case 'exit':
+        tile(ctx, GREEN);
+        ctx.fillStyle = '#fff'; ctx.fillRect(0.14, -0.36, 0.24, 0.7);
+        ctx.fillStyle = GREEN; ctx.fillRect(0.19, -0.3, 0.14, 0.58);
+        disc(ctx, -0.05, -0.27, 0.075, '#fff');
+        lines(ctx, [[-0.08, -0.15, -0.15, 0.07], [-0.15, 0.07, -0.01, 0.19, 0.02, 0.35], [-0.15, 0.07, -0.27, 0.21, -0.38, 0.19], [-0.1, -0.1, 0.03, -0.02, 0.09, -0.13], [-0.1, -0.1, -0.24, -0.04, -0.31, -0.15]], '#fff', 0.075);
+        break;
+      case 'assembly':
+        tile(ctx, GREEN);
+        poly(ctx, [0, -0.2, -0.09, -0.38, 0.09, -0.38], '#fff');
+        poly(ctx, [0, 0.2, -0.09, 0.38, 0.09, 0.38], '#fff');
+        poly(ctx, [-0.2, 0, -0.38, -0.09, -0.38, 0.09], '#fff');
+        poly(ctx, [0.2, 0, 0.38, -0.09, 0.38, 0.09], '#fff');
+        disc(ctx, 0, -0.06, 0.065, '#fff'); disc(ctx, -0.08, 0.08, 0.065, '#fff'); disc(ctx, 0.08, 0.08, 0.065, '#fff');
+        break;
+      case 'here':
+        disc(ctx, 0, 0, 0.46, RED); disc(ctx, 0, 0, 0.27, '#fff'); disc(ctx, 0, 0, 0.13, RED);
+        break;
+      case 'callpoint':
+        tile(ctx, RED);
+        ctx.fillStyle = '#fff'; ctx.fillRect(-0.3, -0.3, 0.6, 0.6);
+        ctx.strokeStyle = RED; ctx.lineWidth = 0.06; ctx.strokeRect(-0.16, -0.16, 0.32, 0.32);
+        disc(ctx, 0, 0, 0.07, RED);
+        break;
+      case 'sounder':
+        disc(ctx, 0, 0, 0.5, RED);
+        ctx.beginPath(); ctx.arc(0, -0.02, 0.21, Math.PI, 0); ctx.lineTo(0.27, 0.15); ctx.lineTo(-0.27, 0.15); ctx.closePath();
+        ctx.fillStyle = '#fff'; ctx.fill();
+        disc(ctx, 0, 0.23, 0.06, '#fff'); disc(ctx, 0, -0.26, 0.05, '#fff');
+        break;
+      case 'panel':
+        tile(ctx, RED);
+        ctx.fillStyle = '#fff'; ctx.fillRect(-0.33, -0.25, 0.66, 0.5);
+        ctx.fillStyle = RED; ctx.fillRect(-0.22, -0.15, 0.44, 0.1);
+        disc(ctx, -0.15, 0.1, 0.05, RED); disc(ctx, 0, 0.1, 0.05, RED); disc(ctx, 0.15, 0.1, 0.05, RED);
+        break;
+      case 'blanket':
+        tile(ctx, RED);
+        ctx.fillStyle = '#fff'; ctx.fillRect(-0.3, -0.33, 0.6, 0.5);
+        ctx.fillRect(-0.2, 0.17, 0.09, 0.18); ctx.fillRect(0.11, 0.17, 0.09, 0.18);
+        ctx.fillStyle = RED; ctx.fillRect(-0.3, -0.12, 0.6, 0.04);
+        break;
+      case 'light':
+        rr(ctx, -0.5, -0.5, 1, 1, 0.12); ctx.fillStyle = '#fff'; ctx.fill();
+        ctx.strokeStyle = '#000'; ctx.lineWidth = 0.05; ctx.stroke();
+        rr(ctx, -0.3, -0.02, 0.6, 0.22, 0.05); ctx.fillStyle = '#000'; ctx.fill();
+        lines(ctx, [[0, -0.12, 0, -0.34], [-0.2, -0.1, -0.3, -0.27], [0.2, -0.1, 0.3, -0.27]], '#000', 0.05);
+        break;
+      case 'door':
+        disc(ctx, 0, 0, 0.5, BLUE);
+        break;
+      case 'firstaid':
+        tile(ctx, GREEN);
+        ctx.fillStyle = '#fff'; ctx.fillRect(-0.09, -0.32, 0.18, 0.64); ctx.fillRect(-0.32, -0.09, 0.64, 0.18);
+        break;
+      case 'route':
+        lines(ctx, [[-0.38, 0.3, 0.22, -0.3]], GREEN, 0.12);
+        poly(ctx, [0.36, -0.42, 0.02, -0.34, 0.28, -0.08], GREEN);
+        break;
+      case 'route-mark':
+        tile(ctx, GREEN);
+        lines(ctx, [[-0.22, 0.22, 0.16, -0.16], [0.16, -0.16, -0.06, -0.16], [0.16, -0.16, 0.16, 0.06]], '#fff', 0.1);
+        break;
+      case 'label':
+        rr(ctx, -0.5, -0.5, 1, 1, 0.12); ctx.fillStyle = '#fff'; ctx.fill();
+        ctx.strokeStyle = 'rgba(0,0,0,0.35)'; ctx.lineWidth = 0.04; ctx.stroke();
+        break;
+    }
+  }
+
+  function drawIcon(ctx, id, cx, cy, size) {
+    ctx.save(); ctx.translate(cx, cy); ctx.scale(size, size);
+    drawGlyph(ctx, id);
+    ctx.restore();
+    if (id === 'door') textAt(ctx, 'FD', cx, cy, size * 0.42, '600', '#fff', 'center', 'middle', TEXT);
+    if (id === 'label') textAt(ctx, 'Aa', cx, cy, size * 0.48, '600', '#000', 'center', 'middle', TEXT);
+  }
+
+  function textAt(ctx, str, x, y, px, weight, color, align, base, family, halo) {
+    ctx.font = (weight || '400') + ' ' + px + 'px ' + (family || TEXT);
+    ctx.textAlign = align || 'left';
+    ctx.textBaseline = base || 'alphabetic';
+    if (halo) {
+      ctx.lineJoin = 'round'; ctx.strokeStyle = '#fff'; ctx.lineWidth = halo; ctx.strokeText(str, x, y);
+    }
+    ctx.fillStyle = color || '#000';
+    ctx.fillText(str, x, y);
+  }
+
+  function wrapText(ctx, str, maxW) {
+    var words = String(str).split(/\s+/).filter(Boolean), out = [], line = '';
+    words.forEach(function (w) {
+      var test = line ? line + ' ' + w : w;
+      if (ctx.measureText(test).width > maxW && line) { out.push(line); line = w; } else line = test;
+    });
+    if (line) out.push(line);
+    return out;
+  }
+
+  function paintIcon(canvas, id) {
+    var size = canvas.width, ctx = canvas.getContext('2d');
+    ctx.clearRect(0, 0, size, size);
+    drawIcon(ctx, id, size / 2, size / 2, size * 0.92);
+  }
+
+  var state = null;
+  var images = {};
+  var selected = null;
+  var tool = 'select';
+  var zoom = 1;
+  var history = [];
+  var drag = null;
+  var routeDraft = null;
+  var db = null;
+  var saveTimer = null;
+
+  function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+  function today() { var d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+  function niceDate(v) {
+    if (!v) return '';
+    var p = v.split('-'); if (p.length !== 3) return v;
+    return p[2] + '/' + p[1] + '/' + p[0];
+  }
+
+  function openDb() {
+    return new Promise(function (resolve) {
+      if (!('indexedDB' in window)) return resolve(null);
+      var req = indexedDB.open('fire-plan-maker', 1);
+      req.onupgradeneeded = function () { req.result.createObjectStore('plans', { keyPath: 'id' }); };
+      req.onsuccess = function () { resolve(req.result); };
+      req.onerror = function () { resolve(null); };
+    });
+  }
+  function tx(mode, fn) {
+    return new Promise(function (resolve, reject) {
+      if (!db) return resolve(fn ? null : []);
+      var t = db.transaction('plans', mode), store = t.objectStore('plans'), result;
+      var req = fn(store);
+      if (req) req.onsuccess = function () { result = req.result; };
+      t.oncomplete = function () { resolve(result); };
+      t.onerror = function () { reject(t.error); };
+    });
+  }
+  var memoryPlans = {};
+  function listPlans() {
+    if (!db) return Promise.resolve(Object.keys(memoryPlans).map(function (k) { return memoryPlans[k]; }));
+    return tx('readonly', function (s) { return s.getAll(); }).then(function (all) {
+      return (all || []).sort(function (a, b) { return b.updated - a.updated; });
+    });
+  }
+  function putPlan(p) {
+    if (!db) { memoryPlans[p.id] = JSON.parse(JSON.stringify(p)); return Promise.resolve(); }
+    return tx('readwrite', function (s) { return s.put(JSON.parse(JSON.stringify(p))); });
+  }
+  function deletePlan(id) {
+    if (!db) { delete memoryPlans[id]; return Promise.resolve(); }
+    return tx('readwrite', function (s) { return s.delete(id); });
+  }
+
+  function scheduleSave() {
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(function () {
+      if (!state) return;
+      state.updated = Date.now();
+      putPlan(state).catch(function () { toast('Could not save. Your browser may be out of space.'); });
+    }, 400);
+  }
+
+  function snapshot() {
+    return JSON.stringify({ marks: state.marks, site: state.site, title: state.title, assembly: state.assembly, date: state.date });
+  }
+  function remember() {
+    history.push(snapshot());
+    if (history.length > 60) history.shift();
+    $('undoBtn').disabled = false;
+  }
+  function undo() {
+    if (!history.length) return;
+    var s = JSON.parse(history.pop());
+    state.marks = s.marks; state.site = s.site; state.title = s.title; state.assembly = s.assembly; state.date = s.date;
+    selected = null;
+    $('undoBtn').disabled = !history.length;
+    renderPanel(); draw(); scheduleSave();
+  }
+
+  function loadImage(src) {
+    if (images[src]) return Promise.resolve(images[src]);
+    return new Promise(function (resolve, reject) {
+      var img = new Image();
+      img.onload = function () { images[src] = img; resolve(img); };
+      img.onerror = reject;
+      img.src = src;
+    });
+  }
+
+  function imageRect(img) {
+    var pad = 2, w = PLAN.w - pad * 2, h = PLAN.h - pad * 2;
+    var r = Math.min(w / img.naturalWidth, h / img.naturalHeight);
+    var iw = img.naturalWidth * r, ih = img.naturalHeight * r;
+    return { x: PLAN.x + pad + (w - iw) / 2, y: PLAN.y + pad + (h - ih) / 2, w: iw, h: ih };
+  }
+
+  function markBox(m) {
+    if (m.type === 'route') {
+      return { x: Math.min(m.x, m.x2) - 2, y: Math.min(m.y, m.y2) - 2, w: Math.abs(m.x2 - m.x) + 4, h: Math.abs(m.y2 - m.y) + 4 };
+    }
+    if (m.type === 'label') {
+      var c = measureCtx();
+      c.font = '600 ' + m.s + 'px ' + TEXT;
+      var w = c.measureText(m.text || 'Label').width;
+      return { x: m.x - w / 2 - 1, y: m.y - m.s * 0.7, w: w + 2, h: m.s * 1.4 };
+    }
+    var h = m.s / 2;
+    if (m.type === 'here') return { x: m.x - Math.max(h, m.s * 1.1), y: m.y - h, w: Math.max(m.s, m.s * 2.2), h: m.s * 1.55 };
+    return { x: m.x - h, y: m.y - h, w: m.s, h: m.s };
+  }
+  var _mc = null;
+  function measureCtx() { if (!_mc) _mc = document.createElement('canvas').getContext('2d'); return _mc; }
+
+  function drawMark(ctx, m, k) {
+    if (m.type === 'route') {
+      var x1 = m.x * k, y1 = m.y * k, x2 = m.x2 * k, y2 = m.y2 * k, w = m.s * k;
+      var a = Math.atan2(y2 - y1, x2 - x1), head = w * 3.6;
+      var bx = x2 - Math.cos(a) * head * 0.85, by = y2 - Math.sin(a) * head * 0.85;
+      ctx.strokeStyle = GREEN; ctx.lineWidth = w; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(bx, by); ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(x2, y2);
+      ctx.lineTo(x2 - Math.cos(a - 0.42) * head, y2 - Math.sin(a - 0.42) * head);
+      ctx.lineTo(x2 - Math.cos(a + 0.42) * head, y2 - Math.sin(a + 0.42) * head);
+      ctx.closePath(); ctx.fillStyle = GREEN; ctx.fill();
+      return;
+    }
+    if (m.type === 'label') {
+      textAt(ctx, m.text || 'Label', m.x * k, m.y * k, m.s * k, '600', '#000', 'center', 'middle', TEXT, m.s * k * 0.28);
+      return;
+    }
+    drawIcon(ctx, m.type, m.x * k, m.y * k, m.s * k);
+    if (m.type === 'here') {
+      textAt(ctx, 'YOU ARE HERE', m.x * k, (m.y + m.s * 0.95) * k, m.s * 0.36 * k, '600', RED, 'center', 'middle', TEXT, m.s * 0.12 * k);
+    }
+  }
+
+  function drawSheet(ctx, k, opts) {
+    opts = opts || {};
+    ctx.save();
+    ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, SHEET_W * k, SHEET_H * k);
+
+    ctx.fillStyle = GREEN; ctx.fillRect(8 * k, 8 * k, 281 * k, 14 * k);
+    textAt(ctx, 'FIRE EVACUATION PLAN', 12 * k, 15.2 * k, 8.6 * k, '500', '#fff', 'left', 'middle', DISPLAY);
+    var site = (state.site || '').trim(), title = (state.title || '').trim();
+    if (site || title) {
+      ctx.font = '500 ' + 4.2 * k + 'px ' + TEXT;
+      if (site && title) {
+        textAt(ctx, site, 285 * k, 13 * k, 4.2 * k, '600', '#fff', 'right', 'middle', TEXT);
+        textAt(ctx, title, 285 * k, 18.2 * k, 3.6 * k, '400', '#fff', 'right', 'middle', TEXT);
+      } else {
+        textAt(ctx, site || title, 285 * k, 15.2 * k, 4.4 * k, '600', '#fff', 'right', 'middle', TEXT);
+      }
+    }
+
+    ctx.strokeStyle = 'rgba(0,0,0,0.25)'; ctx.lineWidth = Math.max(1, 0.3 * k);
+    ctx.strokeRect(PLAN.x * k, PLAN.y * k, PLAN.w * k, PLAN.h * k);
+    var img = images[state.image];
+    if (img) {
+      var r = imageRect(img);
+      ctx.drawImage(img, r.x * k, r.y * k, r.w * k, r.h * k);
+    }
+
+    ctx.save();
+    ctx.beginPath(); ctx.rect(PLAN.x * k, PLAN.y * k, PLAN.w * k, PLAN.h * k); ctx.clip();
+    state.marks.forEach(function (m) { drawMark(ctx, m, k); });
+    if (opts.draft) drawMark(ctx, opts.draft, k);
+    ctx.restore();
+
+    drawKey(ctx, k);
+
+    if (opts.selected) {
+      var b = markBox(opts.selected);
+      ctx.setLineDash([1.4 * k, 1 * k]);
+      ctx.strokeStyle = BLUE; ctx.lineWidth = Math.max(1.5, 0.35 * k);
+      ctx.strokeRect((b.x - 1) * k, (b.y - 1) * k, (b.w + 2) * k, (b.h + 2) * k);
+      ctx.setLineDash([]);
+      if (opts.selected.type === 'route') {
+        [[opts.selected.x, opts.selected.y], [opts.selected.x2, opts.selected.y2]].forEach(function (p) {
+          disc(ctx, p[0] * k, p[1] * k, 1.4 * k, '#fff');
+          ctx.strokeStyle = BLUE; ctx.lineWidth = Math.max(1.5, 0.4 * k);
+          ctx.beginPath(); ctx.arc(p[0] * k, p[1] * k, 1.4 * k, 0, Math.PI * 2); ctx.stroke();
+        });
+      }
+    }
+    ctx.restore();
+  }
+
+  function drawKey(ctx, k) {
+    var x = COL.x, y = COL.y;
+    textAt(ctx, 'KEY', x * k, (y + 5) * k, 6 * k, '500', '#000', 'left', 'alphabetic', DISPLAY);
+    var used = [];
+    SYMBOLS.forEach(function (s) {
+      if (s.id === 'label') return;
+      if (state.marks.some(function (m) { return m.type === s.id; })) used.push(s);
+    });
+    var rowY = y + 12, rowH = 7.6, bottomLimit = COL.y + COL.h - 34;
+    if (!used.length) {
+      textAt(ctx, 'Symbols you add appear here.', x * k, rowY * k, 3.2 * k, '400', '#888', 'left', 'middle', TEXT);
+    }
+    used.forEach(function (s) {
+      if (rowY > bottomLimit) return;
+      var count = state.marks.filter(function (m) { return m.type === s.id; }).length;
+      if (s.id === 'route') {
+        ctx.save(); ctx.translate((x + 3) * k, rowY * k); ctx.scale(5.6 * k, 5.6 * k); drawGlyph(ctx, 'route'); ctx.restore();
+      } else {
+        drawIcon(ctx, s.id, (x + 3) * k, rowY * k, 5.6 * k);
+      }
+      var name = s.name + (count > 1 && s.id !== 'route' ? ' (' + count + ')' : '');
+      textAt(ctx, name, (x + 8.5) * k, rowY * k, 3.3 * k, '500', '#000', 'left', 'middle', TEXT);
+      rowY += rowH;
+    });
+
+    var boxY = COL.y + COL.h - 30;
+    ctx.fillStyle = GREEN; ctx.fillRect(x * k, boxY * k, COL.w * k, 22 * k);
+    textAt(ctx, 'ASSEMBLY POINT', (x + 3) * k, (boxY + 6) * k, 4.6 * k, '500', '#fff', 'left', 'alphabetic', DISPLAY);
+    ctx.font = '600 ' + 3.6 * k + 'px ' + TEXT;
+    var lines = wrapText(ctx, state.assembly || 'Add your assembly point', (COL.w - 6) * k).slice(0, 3);
+    lines.forEach(function (ln, i) {
+      textAt(ctx, ln, (x + 3) * k, (boxY + 11.4 + i * 4.4) * k, 3.6 * k, '600', '#fff', 'left', 'middle', TEXT);
+    });
+    var d = niceDate(state.date);
+    if (d) textAt(ctx, 'Date ' + d, x * k, (COL.y + COL.h - 1.5) * k, 3 * k, '400', '#555', 'left', 'alphabetic', TEXT);
+  }
+
+  var sheet = $('sheet');
+  function fitSheet() {
+    var stage = $('stage');
+    var availW = stage.clientWidth - 32, availH = stage.clientHeight - 32;
+    var w = Math.max(240, Math.min(availW, availH * SHEET_W / SHEET_H) * zoom);
+    var dpr = window.devicePixelRatio || 1;
+    sheet.style.width = w + 'px';
+    sheet.style.height = w * SHEET_H / SHEET_W + 'px';
+    sheet.width = Math.round(w * dpr);
+    sheet.height = Math.round(w * dpr * SHEET_H / SHEET_W);
+    draw();
+  }
+  function draw() {
+    if (!state) return;
+    var ctx = sheet.getContext('2d');
+    drawSheet(ctx, sheet.width / SHEET_W, { selected: selected, draft: routeDraft });
+  }
+
+  function toMm(e) {
+    var r = sheet.getBoundingClientRect();
+    return { x: (e.clientX - r.left) / r.width * SHEET_W, y: (e.clientY - r.top) / r.height * SHEET_H };
+  }
+  function inPlan(p) { return p.x >= PLAN.x && p.x <= PLAN.x + PLAN.w && p.y >= PLAN.y && p.y <= PLAN.y + PLAN.h; }
+  function distToSeg(p, m) {
+    var dx = m.x2 - m.x, dy = m.y2 - m.y, len = dx * dx + dy * dy;
+    var t = len ? Math.max(0, Math.min(1, ((p.x - m.x) * dx + (p.y - m.y) * dy) / len)) : 0;
+    var cx = m.x + t * dx, cy = m.y + t * dy;
+    return Math.hypot(p.x - cx, p.y - cy);
+  }
+  function hit(p) {
+    for (var i = state.marks.length - 1; i >= 0; i--) {
+      var m = state.marks[i];
+      if (m.type === 'route') { if (distToSeg(p, m) < Math.max(2.2, m.s * 1.5)) return m; continue; }
+      var b = markBox(m);
+      if (p.x >= b.x && p.x <= b.x + b.w && p.y >= b.y && p.y <= b.y + b.h) return m;
+    }
+    return null;
+  }
+
+  sheet.addEventListener('pointerdown', function (e) {
+    if (!state) return;
+    var p = toMm(e);
+    sheet.setPointerCapture(e.pointerId);
+
+    if (tool === 'route') {
+      if (!inPlan(p)) return;
+      routeDraft = { type: 'route', x: p.x, y: p.y, x2: p.x, y2: p.y, s: 1.3 };
+      draw(); return;
+    }
+    if (tool !== 'select') {
+      if (!inPlan(p)) return;
+      remember();
+      var m = { id: uid(), type: tool, x: p.x, y: p.y, s: tool === 'label' ? 4 : 7 };
+      if (tool === 'label') m.text = 'Label';
+      state.marks.push(m);
+      selected = m;
+      if (tool === 'label') setTool('select');
+      renderPanel(); draw(); scheduleSave();
+      if (m.type === 'label') { var t = $('markText'); if (t) { t.focus(); t.select(); } }
+      return;
+    }
+
+    if (selected && selected.type === 'route') {
+      if (Math.hypot(p.x - selected.x, p.y - selected.y) < 2.5) { drag = { mode: 'start', moved: false }; return; }
+      if (Math.hypot(p.x - selected.x2, p.y - selected.y2) < 2.5) { drag = { mode: 'end', moved: false }; return; }
+    }
+    var target = hit(p);
+    selected = target;
+    if (target) drag = { mode: 'move', from: p, orig: JSON.parse(JSON.stringify(target)), moved: false };
+    renderPanel(); draw();
+  });
+
+  sheet.addEventListener('pointermove', function (e) {
+    if (!state) return;
+    var p = toMm(e);
+    if (routeDraft) { routeDraft.x2 = clampX(p.x); routeDraft.y2 = clampY(p.y); draw(); return; }
+    if (!drag || !selected) return;
+    if (!drag.moved) { remember(); drag.moved = true; }
+    if (drag.mode === 'start') { selected.x = clampX(p.x); selected.y = clampY(p.y); }
+    else if (drag.mode === 'end') { selected.x2 = clampX(p.x); selected.y2 = clampY(p.y); }
+    else {
+      var dx = p.x - drag.from.x, dy = p.y - drag.from.y;
+      selected.x = drag.orig.x + dx; selected.y = drag.orig.y + dy;
+      if (selected.type === 'route') { selected.x2 = drag.orig.x2 + dx; selected.y2 = drag.orig.y2 + dy; }
+    }
+    draw();
+  });
+
+  function endPointer() {
+    if (routeDraft) {
+      if (Math.hypot(routeDraft.x2 - routeDraft.x, routeDraft.y2 - routeDraft.y) > 3) {
+        remember();
+        routeDraft.id = uid();
+        state.marks.push(routeDraft);
+        selected = routeDraft;
+        scheduleSave();
+      }
+      routeDraft = null; renderPanel(); draw(); return;
+    }
+    if (drag && drag.moved) scheduleSave();
+    drag = null;
+  }
+  sheet.addEventListener('pointerup', endPointer);
+  sheet.addEventListener('pointercancel', endPointer);
+
+  function clampX(x) { return Math.max(PLAN.x, Math.min(PLAN.x + PLAN.w, x)); }
+  function clampY(y) { return Math.max(PLAN.y, Math.min(PLAN.y + PLAN.h, y)); }
+
+  function setTool(id) {
+    tool = id;
+    document.querySelectorAll('.tool').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.tool === id ? 'true' : 'false'); });
+    sheet.style.cursor = id === 'select' ? 'default' : 'crosshair';
+  }
+
+  function buildPalette() {
+    var nav = $('palette');
+    var groups = [{ name: 'Tools', items: [{ id: 'select', name: 'Select and move' }] }];
+    SYMBOLS.forEach(function (s) {
+      var g = groups.filter(function (x) { return x.name === s.group; })[0];
+      if (!g) { g = { name: s.group, items: [] }; groups.push(g); }
+      g.items.push(s);
+    });
+    groups.forEach(function (g) {
+      var wrap = document.createElement('div'); wrap.className = 'pal-group';
+      var t = document.createElement('p'); t.className = 'pal-title'; t.textContent = g.name; wrap.appendChild(t);
+      g.items.forEach(function (s) {
+        var b = document.createElement('button');
+        b.type = 'button'; b.className = 'tool'; b.dataset.tool = s.id; b.title = s.name;
+        b.setAttribute('aria-pressed', 'false');
+        var c = document.createElement('canvas'); c.width = 56; c.height = 56;
+        if (s.id === 'select') paintSelectIcon(c); else paintIcon(c, s.id);
+        var sp = document.createElement('span'); sp.textContent = s.name;
+        b.appendChild(c); b.appendChild(sp);
+        b.addEventListener('click', function () { selected = null; setTool(s.id); renderPanel(); draw(); });
+        wrap.appendChild(b);
+      });
+      nav.appendChild(wrap);
+    });
+  }
+  function paintSelectIcon(c) {
+    var ctx = c.getContext('2d'), s = c.width;
+    ctx.fillStyle = '#000';
+    ctx.beginPath();
+    ctx.moveTo(s * 0.3, s * 0.18); ctx.lineTo(s * 0.3, s * 0.78); ctx.lineTo(s * 0.44, s * 0.64);
+    ctx.lineTo(s * 0.55, s * 0.86); ctx.lineTo(s * 0.64, s * 0.81); ctx.lineTo(s * 0.53, s * 0.6); ctx.lineTo(s * 0.72, s * 0.6);
+    ctx.closePath(); ctx.fill();
+  }
+
+  function el(tag, attrs, kids) {
+    var n = document.createElement(tag);
+    Object.keys(attrs || {}).forEach(function (k) {
+      if (k === 'text') n.textContent = attrs[k];
+      else if (k.slice(0, 2) === 'on') n.addEventListener(k.slice(2), attrs[k]);
+      else n.setAttribute(k, attrs[k]);
+    });
+    (kids || []).forEach(function (c) { if (c) n.appendChild(c); });
+    return n;
+  }
+
+  function field(label, id, value, onInput, type) {
+    var input = el('input', { type: type || 'text', id: id, autocomplete: 'off' });
+    input.value = value || '';
+    var first = true;
+    input.addEventListener('input', function () {
+      if (first) { remember(); first = false; }
+      onInput(input.value); draw(); scheduleSave();
+    });
+    input.addEventListener('change', function () { first = true; });
+    return el('div', { class: 'field' }, [el('label', { for: id, text: label }), input]);
+  }
+
+  function renderPanel() {
+    var p = $('panel');
+    p.textContent = '';
+    if (!state) return;
+    if (selected) {
+      var sym = BY_ID[selected.type];
+      p.appendChild(el('h2', { text: sym ? sym.name : 'Selected' }));
+      if (selected.type === 'label') {
+        p.appendChild(field('Text', 'markText', selected.text, function (v) { selected.text = v; }));
+      }
+      var isRoute = selected.type === 'route', isLabel = selected.type === 'label';
+      var range = el('input', { type: 'range', id: 'markSize', min: isRoute ? '0.6' : isLabel ? '2' : '3', max: isRoute ? '3' : isLabel ? '12' : '20', step: isRoute ? '0.1' : '0.5' });
+      range.value = selected.s;
+      var started = false;
+      range.addEventListener('input', function () {
+        if (!started) { remember(); started = true; }
+        selected.s = parseFloat(range.value); draw(); scheduleSave();
+      });
+      range.addEventListener('change', function () { started = false; });
+      p.appendChild(el('div', { class: 'field' }, [el('label', { for: 'markSize', text: isRoute ? 'Thickness' : 'Size' }), range]));
+      p.appendChild(el('div', { class: 'panel-actions' }, [
+        el('button', { type: 'button', class: 'btn btn-small btn-danger', text: 'Delete', onclick: deleteSelected }),
+        el('button', { type: 'button', class: 'btn btn-small', text: 'Done', onclick: function () { selected = null; renderPanel(); draw(); } })
+      ]));
+      return;
+    }
+    p.appendChild(el('h2', { text: 'Plan details' }));
+    p.appendChild(field('Site name', 'fSite', state.site, function (v) { state.site = v; }));
+    p.appendChild(field('Plan name', 'fTitle', state.title, function (v) { state.title = v; }));
+    p.appendChild(field('Assembly point', 'fAssembly', state.assembly, function (v) { state.assembly = v; }));
+    p.appendChild(field('Date', 'fDate', state.date, function (v) { state.date = v; }, 'date'));
+    p.appendChild(el('div', { class: 'panel-actions' }, [
+      el('button', { type: 'button', class: 'btn btn-small', text: 'Replace floor plan', onclick: function () { replacing = true; $('fileEditor').click(); } })
+    ]));
+  }
+
+  function deleteSelected() {
+    if (!selected) return;
+    remember();
+    var id = selected.id;
+    state.marks = state.marks.filter(function (m) { return m.id !== id; });
+    selected = null;
+    renderPanel(); draw(); scheduleSave();
+  }
+
+  var replacing = false;
+
+  function readFile(file) {
+    if (!file) return Promise.reject(new Error('none'));
+    if (file.type === 'application/pdf' || /\.pdf$/i.test(file.name)) return pdfToImage(file);
+    return new Promise(function (resolve, reject) {
+      var url = URL.createObjectURL(file), img = new Image();
+      img.onload = function () {
+        var max = 3600, r = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+        var c = document.createElement('canvas');
+        c.width = Math.round(img.naturalWidth * r); c.height = Math.round(img.naturalHeight * r);
+        var ctx = c.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height);
+        ctx.drawImage(img, 0, 0, c.width, c.height);
+        URL.revokeObjectURL(url);
+        resolve(c.toDataURL(file.type === 'image/jpeg' ? 'image/jpeg' : 'image/png', 0.92));
+      };
+      img.onerror = function () { URL.revokeObjectURL(url); reject(new Error('That file could not be opened as an image.')); };
+      img.src = url;
+    });
+  }
+
+  var pdfLib = null;
+  function loadPdfLib() {
+    if (pdfLib) return pdfLib;
+    pdfLib = new Promise(function (resolve, reject) {
+      var s = document.createElement('script');
+      s.src = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
+      s.onload = function () {
+        window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+        resolve(window.pdfjsLib);
+      };
+      s.onerror = function () { pdfLib = null; reject(new Error('The PDF reader could not load. Check your connection and try again.')); };
+      document.head.appendChild(s);
+    });
+    return pdfLib;
+  }
+  function pdfToImage(file) {
+    return Promise.all([loadPdfLib(), file.arrayBuffer()]).then(function (r) {
+      return r[0].getDocument({ data: r[1] }).promise;
+    }).then(function (doc) { return doc.getPage(1); }).then(function (page) {
+      var base = page.getViewport({ scale: 1 });
+      var scale = Math.min(4, 3200 / Math.max(base.width, base.height));
+      var vp = page.getViewport({ scale: scale });
+      var c = document.createElement('canvas'); c.width = Math.round(vp.width); c.height = Math.round(vp.height);
+      var ctx = c.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height);
+      return page.render({ canvasContext: ctx, viewport: vp }).promise.then(function () { return c.toDataURL('image/png'); });
+    });
+  }
+
+  function newPlan(image) {
+    return { id: uid(), image: image, site: '', title: '', assembly: '', date: today(), marks: [], created: Date.now(), updated: Date.now() };
+  }
+
+  function handleFile(file) {
+    if (!file) return;
+    toast('Opening ' + file.name);
+    readFile(file).then(function (data) {
+      if (replacing && state) {
+        replacing = false;
+        remember();
+        state.image = data;
+        return loadImage(data).then(function () { renderPanel(); fitSheet(); scheduleSave(); toast('Floor plan replaced'); });
+      }
+      replacing = false;
+      return listPlans().then(function (plans) {
+        if (!supporter && plans.length) {
+          return confirmReplace().then(function (ok) {
+            if (!ok) return;
+            return Promise.all(plans.map(function (p) { return deletePlan(p.id); })).then(function () { return startPlan(newPlan(data)); });
+          });
+        }
+        return startPlan(newPlan(data));
+      });
+    }).catch(function (err) {
+      replacing = false;
+      toast(err && err.message && err.message !== 'none' ? err.message : 'That file could not be opened.');
+    });
+  }
+
+  function startPlan(p) {
+    state = p; selected = null; history = []; $('undoBtn').disabled = true;
+    return loadImage(p.image).then(function () {
+      return putPlan(p);
+    }).then(function () { openEditor(); });
+  }
+
+  function openEditor() {
+    $('editor').hidden = false;
+    document.body.classList.add('editing');
+    setTool('select');
+    zoom = 1;
+    updateChrome();
+    renderPanel();
+    requestAnimationFrame(fitSheet);
+    loadAds();
+  }
+  function closeEditor() {
+    $('editor').hidden = true;
+    document.body.classList.remove('editing');
+    refreshResume();
+  }
+
+  function updateChrome() {
+    $('plansBtn').textContent = supporter ? 'Plans' : 'New plan';
+    $('unlockBtn').hidden = supporter || !CONFIG.supportUrl;
+  }
+
+  function confirmReplace() {
+    return new Promise(function (resolve) {
+      var d = $('dlg'); d.textContent = '';
+      var actions = [
+        el('button', { type: 'button', class: 'btn btn-go', text: 'Replace plan', onclick: function () { d.close(); resolve(true); } })
+      ];
+      if (CONFIG.supportUrl) actions.push(el('button', { type: 'button', class: 'btn', text: 'Go unlimited', onclick: function () { d.close(); resolve(false); showUnlock(); } }));
+      actions.push(el('button', { type: 'button', class: 'btn', text: 'Cancel', onclick: function () { d.close(); resolve(false); } }));
+      d.appendChild(el('h2', { text: 'Replace your plan?' }));
+      d.appendChild(el('p', { text: 'The free version keeps one plan. Starting a new one replaces it.' }));
+      d.appendChild(el('div', { class: 'dlg-actions' }, actions));
+      d.showModal();
+    });
+  }
+
+  function showUnlock() {
+    var d = $('dlg'); d.textContent = '';
+    d.appendChild(el('h2', { text: 'Go unlimited' }));
+    d.appendChild(el('p', { text: 'Support Fire Plan Maker to keep unlimited plans and remove adverts on this device.' }));
+    d.appendChild(el('div', { class: 'dlg-actions' }, [
+      el('a', { class: 'btn btn-go', href: CONFIG.supportUrl, target: '_blank', rel: 'noopener', text: 'Support and unlock' }),
+      el('button', { type: 'button', class: 'btn', text: 'Not now', onclick: function () { d.close(); } })
+    ]));
+    d.showModal();
+  }
+
+  function showPlans() {
+    if (!supporter) { $('fileEditor').click(); return; }
+    listPlans().then(function (plans) {
+      var d = $('dlg'); d.textContent = '';
+      d.appendChild(el('h2', { text: 'Plans' }));
+      var ul = el('ul', { class: 'plans' });
+      plans.forEach(function (p) {
+        var name = [p.site, p.title].filter(Boolean).join(', ') || 'Untitled plan';
+        ul.appendChild(el('li', {}, [
+          el('span', { text: name }),
+          el('button', { type: 'button', class: 'btn btn-small', text: 'Open', onclick: function () { d.close(); startPlan(p); } }),
+          el('button', { type: 'button', class: 'btn btn-small btn-danger', text: 'Delete', onclick: function () {
+            deletePlan(p.id).then(function () {
+              if (state && state.id === p.id) { d.close(); state = null; closeEditor(); } else showPlans();
+            });
+          } })
+        ]));
+      });
+      d.appendChild(ul);
+      d.appendChild(el('div', { class: 'dlg-actions' }, [
+        el('button', { type: 'button', class: 'btn btn-go', text: 'New plan', onclick: function () { d.close(); $('fileEditor').click(); } }),
+        el('button', { type: 'button', class: 'btn', text: 'Close', onclick: function () { d.close(); } })
+      ]));
+      if (!d.open) d.showModal();
+    });
+  }
+
+  function fileName(ext) {
+    var base = [state.site, state.title].filter(Boolean).join(' ').trim() || 'fire plan';
+    return base.replace(/[^\w\s-]+/g, '').replace(/\s+/g, '-').toLowerCase() + '.' + ext;
+  }
+  function renderExport() {
+    return document.fonts.ready.then(function () {
+      var c = document.createElement('canvas');
+      c.width = 3508; c.height = 2480;
+      drawSheet(c.getContext('2d'), c.width / SHEET_W, {});
+      return c;
+    });
+  }
+  function download() {
+    renderExport().then(function (c) {
+      c.toBlob(function (blob) {
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(blob); a.download = fileName('png');
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+      }, 'image/png');
+    });
+  }
+  function printPlan() {
+    renderExport().then(function (c) {
+      var old = $('printArea'); if (old) old.remove();
+      var area = el('div', { id: 'printArea' });
+      var img = el('img', { alt: '' });
+      img.style.cssText = 'width:100%;height:auto;display:block';
+      area.appendChild(img);
+      var style = el('style', { id: 'printStyle' });
+      style.textContent = '@page { size: A4 landscape; margin: 0; } @media screen { #printArea { display: none; } }';
+      document.head.appendChild(style);
+      document.body.appendChild(area);
+      img.onload = function () {
+        window.print();
+        setTimeout(function () { area.remove(); style.remove(); }, 500);
+      };
+      img.src = c.toDataURL('image/png');
+    });
+  }
+
+  var adsLoaded = false;
+  function loadAds() {
+    var slots = document.querySelectorAll('[data-ad]');
+    if (supporter || !CONFIG.adClient || !CONFIG.adSlot) { slots.forEach(function (s) { s.hidden = true; }); return; }
+    slots.forEach(function (s) {
+      if (s.dataset.filled) { s.hidden = false; return; }
+      if (s.closest('#editor') && $('editor').hidden) return;
+      var ins = document.createElement('ins');
+      ins.className = 'adsbygoogle ad-unit';
+      ins.setAttribute('data-ad-client', CONFIG.adClient);
+      ins.setAttribute('data-ad-slot', CONFIG.adSlot);
+      s.appendChild(ins); s.hidden = false; s.dataset.filled = '1';
+      (window.adsbygoogle = window.adsbygoogle || []).push({});
+    });
+    if (!adsLoaded) {
+      adsLoaded = true;
+      var sc = document.createElement('script');
+      sc.async = true; sc.crossOrigin = 'anonymous';
+      sc.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=' + encodeURIComponent(CONFIG.adClient);
+      document.head.appendChild(sc);
+    }
+  }
+
+  var toastTimer = null;
+  function toast(msg) {
+    var t = $('toast'); t.textContent = msg; t.hidden = false;
+    clearTimeout(toastTimer); toastTimer = setTimeout(function () { t.hidden = true; }, 2600);
+  }
+
+  function refreshResume() {
+    listPlans().then(function (plans) {
+      $('resume').hidden = !plans.length;
+      $('openPlan').textContent = supporter && plans.length > 1 ? 'Open your plans' : 'Open your plan';
+    });
+  }
+
+  function checkUnlock() {
+    var params = new URLSearchParams(location.search);
+    var code = params.get('unlock');
+    if (code === null) return;
+    if (CONFIG.unlockCode && code === CONFIG.unlockCode) {
+      supporter = true;
+      try { localStorage.setItem('fpm-supporter', '1'); } catch (e) {}
+      setTimeout(function () { toast('Unlimited plans unlocked. Thank you.'); }, 300);
+    }
+    params.delete('unlock');
+    var q = params.toString();
+    history_replace(location.pathname + (q ? '?' + q : '') + location.hash);
+  }
+  function history_replace(url) { try { window.history.replaceState(null, '', url); } catch (e) {} }
+
+  function paintHeroPreview() {
+    var c = $('dropPreview');
+    var w = c.clientWidth || 560, dpr = window.devicePixelRatio || 1;
+    c.width = Math.round(w * dpr); c.height = Math.round(w * dpr * SHEET_H / SHEET_W);
+    var ctx = c.getContext('2d'), k = c.width / SHEET_W;
+    var demo = {
+      site: '', title: '', assembly: 'Front car park', date: '',
+      marks: [
+        { type: 'exit', x: 30, y: 60, s: 9 }, { type: 'exit', x: 190, y: 160, s: 9 },
+        { type: 'route', x: 110, y: 120, x2: 46, y2: 66, s: 1.6 }, { type: 'route', x: 120, y: 132, x2: 176, y2: 156, s: 1.6 },
+        { type: 'ext-co2', x: 88, y: 64, s: 8 }, { type: 'ext-water', x: 150, y: 96, s: 8 },
+        { type: 'callpoint', x: 62, y: 160, s: 7 }, { type: 'here', x: 115, y: 124, s: 8 }
+      ]
+    };
+    var keep = state; state = demo;
+    ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height);
+    ctx.save();
+    ctx.globalAlpha = 1;
+    drawSheetDemo(ctx, k);
+    ctx.restore();
+    state = keep;
+  }
+  function drawSheetDemo(ctx, k) {
+    drawSheet(ctx, k, {});
+    ctx.strokeStyle = 'rgba(0,0,0,0.45)'; ctx.lineWidth = 1.2 * k; ctx.lineJoin = 'miter';
+    ctx.strokeRect(20 * k, 40 * k, 180 * k, 140 * k);
+    ctx.beginPath();
+    ctx.moveTo(100 * k, 40 * k); ctx.lineTo(100 * k, 100 * k);
+    ctx.moveTo(20 * k, 100 * k); ctx.lineTo(70 * k, 100 * k);
+    ctx.moveTo(130 * k, 100 * k); ctx.lineTo(200 * k, 100 * k);
+    ctx.moveTo(140 * k, 140 * k); ctx.lineTo(140 * k, 180 * k);
+    ctx.stroke();
+    ctx.save(); ctx.beginPath(); ctx.rect(PLAN.x * k, PLAN.y * k, PLAN.w * k, PLAN.h * k); ctx.clip();
+    state.marks.forEach(function (m) { drawMark(ctx, m, k); });
+    ctx.restore();
+  }
+
+  function buildSymbolGrid() {
+    var g = $('symbolGrid');
+    SYMBOLS.forEach(function (s) {
+      if (s.id === 'label') return;
+      var c = document.createElement('canvas'); c.width = 72; c.height = 72;
+      paintIcon(c, s.id);
+      c.setAttribute('aria-hidden', 'true');
+      var d = document.createElement('div'); d.appendChild(c); d.appendChild(document.createTextNode(s.name));
+      g.appendChild(d);
+    });
+    document.querySelectorAll('canvas[data-icon]').forEach(function (c) { paintIcon(c, c.dataset.icon); });
+  }
+
+  $('fileHero').addEventListener('change', function (e) { handleFile(e.target.files[0]); e.target.value = ''; });
+  $('fileEditor').addEventListener('change', function (e) { handleFile(e.target.files[0]); e.target.value = ''; });
+  var drop = $('drop');
+  ['dragenter', 'dragover'].forEach(function (t) { drop.addEventListener(t, function (e) { e.preventDefault(); drop.classList.add('over'); }); });
+  ['dragleave', 'drop'].forEach(function (t) { drop.addEventListener(t, function () { drop.classList.remove('over'); }); });
+  drop.addEventListener('drop', function (e) { e.preventDefault(); handleFile(e.dataTransfer.files[0]); });
+
+  $('openPlan').addEventListener('click', function () {
+    listPlans().then(function (plans) {
+      if (!plans.length) return;
+      if (supporter && plans.length > 1) { state = plans[0]; loadImage(state.image).then(function () { openEditor(); showPlans(); }); return; }
+      startPlan(plans[0]);
+    });
+  });
+  $('goHome').addEventListener('click', closeEditor);
+  $('undoBtn').addEventListener('click', undo);
+  $('plansBtn').addEventListener('click', showPlans);
+  $('unlockBtn').addEventListener('click', showUnlock);
+  $('downloadBtn').addEventListener('click', download);
+  $('printBtn').addEventListener('click', printPlan);
+  $('zoomIn').addEventListener('click', function () { zoom = Math.min(4, zoom * 1.25); fitSheet(); });
+  $('zoomOut').addEventListener('click', function () { zoom = Math.max(0.5, zoom / 1.25); fitSheet(); });
+
+  document.addEventListener('keydown', function (e) {
+    if ($('editor').hidden) return;
+    var typing = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement && document.activeElement.tagName);
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && !typing) { e.preventDefault(); undo(); return; }
+    if (typing) return;
+    if ((e.key === 'Delete' || e.key === 'Backspace') && selected) { e.preventDefault(); deleteSelected(); }
+    if (e.key === 'Escape') { selected = null; setTool('select'); renderPanel(); draw(); }
+  });
+
+  window.addEventListener('resize', function () { if (!$('editor').hidden) fitSheet(); paintHeroPreview(); });
+
+  checkUnlock();
+  buildSymbolGrid();
+  buildPalette();
+  updateChrome();
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(paintHeroPreview);
+  paintHeroPreview();
+  openDb().then(function (d) { db = d; refreshResume(); });
+  loadAds();
+})();
+</script>
+</body>
+</html>
