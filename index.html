@@ -155,7 +155,8 @@ main.wrap { padding-bottom: clamp(28px, 5vw, 56px); }
 
 .sym-list { max-width: 62ch; margin-top: 22px; font-size: 18px; line-height: 1.6; }
 
-.faq { margin-top: 26px; }
+.faq div:first-child { padding-top: 6px; border-top: 0; }
+.why dt { font-size: 20px; }
 .faq div { padding: 18px 0; border-top: 1px solid var(--line); }
 .faq dt { font-weight: 600; }
 .faq dd { margin-top: 6px; color: var(--muted); }
@@ -271,7 +272,7 @@ dialog p { margin-top: 10px; color: var(--muted); }
     </header>
     <div class="hero">
       <h1>Make a fire evacuation plan</h1>
-      <p>Upload your floor plan, add exits, extinguishers and escape routes, then download a plan that's ready to put on the wall.</p>
+      <p>Turn the floor plan you already have into a fire plan for the wall. No drawing software, no consultant and nothing to install.</p>
       <div class="hero-actions">
         <label class="btn btn-white" for="fileHero">Choose a floor plan</label>
         <span id="resume" hidden><button type="button" class="btn btn-line" id="openPlan">Open your plan</button></span>
@@ -292,6 +293,18 @@ dialog p { margin-top: 10px; color: var(--muted); }
 <aside class="ad" data-ad hidden aria-label="Advertisement"><span class="ad-label">Advertisement</span></aside>
 
 <div class="wrap">
+  <div class="split">
+    <section aria-labelledby="why">
+      <h2 id="why">Sort your fire plan today</h2>
+      <p class="sym-list">For offices, shops, cafes, workshops, rented homes, holiday lets, halls and clubs.</p>
+    </section>
+    <dl class="faq why">
+      <div><dt>You don't have to redraw the building</dt><dd>Use the floor plan you already have. A drawing from the landlord, a scan or even a photo will do.</dd></div>
+      <div><dt>It looks like a proper fire plan</dt><dd>Standard safety symbols, a key, fire instructions and your assembly point, laid out so staff, visitors and inspectors can read it at a glance.</dd></div>
+      <div><dt>Changes take a minute</dt><dd>Moved an extinguisher or changed a room? Open your plan, move the symbol and print it again.</dd></div>
+    </dl>
+  </div>
+
   <section class="section" aria-labelledby="how">
     <h2 id="how">How it works</h2>
     <ol class="route">
@@ -302,20 +315,16 @@ dialog p { margin-top: 10px; color: var(--muted); }
   </section>
 
   <div class="split">
-    <section aria-labelledby="sym">
-      <h2 id="sym">Symbols included</h2>
-      <p class="sym-list">Fire exits, escape routes, assembly points, refuge points, six types of extinguisher, call points, sounders, alarm panels, fire blankets, hose reels, emergency lights, fire doors and first aid. You can also make your own symbols.</p>
-    </section>
     <section aria-labelledby="faqs">
       <h2 id="faqs">Questions</h2>
-      <dl class="faq">
-        <div><dt>Is Fire Plan Maker free?</dt><dd>Yes. The free version keeps one plan and shows adverts. A £0.99 donation unlocks unlimited plans with no adverts.</dd></div>
-        <div><dt>Is my floor plan uploaded anywhere?</dt><dd>No. Your plan is saved in your browser on your device and never leaves it.</dd></div>
-        <div><dt>What files can I use?</dt><dd>A PNG, JPG or SVG image, or a PDF. For a PDF, the first page is used. SVG line drawings stay sharp when printed.</dd></div>
-        <div><dt>What does the finished plan include?</dt><dd>Your floor plan with the symbols you placed, a key, fire action instructions, the assembly point and a title block with the site, responsible person and review date.</dd></div>
-        <div><dt>Does this replace a fire risk assessment?</dt><dd>No. A fire plan shows where equipment and escape routes are. The responsible person for the premises still needs a fire risk assessment.</dd></div>
-      </dl>
     </section>
+    <dl class="faq">
+      <div><dt>Is Fire Plan Maker free?</dt><dd>Yes. The free version keeps one plan and shows adverts. A £0.99 donation unlocks unlimited plans with no adverts.</dd></div>
+      <div><dt>Is my floor plan uploaded anywhere?</dt><dd>No. Your plan is saved in your browser on your device and never leaves it.</dd></div>
+      <div><dt>What files can I use?</dt><dd>A PNG, JPG or SVG image, or a PDF. For a PDF, the first page is used. SVG line drawings stay sharp when printed.</dd></div>
+      <div><dt>What does the finished plan include?</dt><dd>Your floor plan with the symbols you placed, a key, fire action instructions, the assembly point and a title block with the site, responsible person and review date.</dd></div>
+      <div><dt>Does this replace a fire risk assessment?</dt><dd>No. A fire plan shows where equipment and escape routes are. The responsible person for the premises still needs a fire risk assessment.</dd></div>
+    </dl>
   </div>
 </div>
 
