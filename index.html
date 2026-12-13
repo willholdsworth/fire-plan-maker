@@ -39,15 +39,14 @@
       "browserRequirements": "Requires JavaScript",
       "description": "Make a fire evacuation plan from your own floor plan. Add fire exits, extinguishers, call points and escape routes, then download a print ready plan.",
       "image": "https://fireplanmaker.com/icons/og-image.png",
-      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "GBP" },
-      "author": { "@type": "Person", "name": "Will Holdsworth", "url": "https://www.willholdsworth.com/" }
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "GBP" }
     },
     {
       "@type": "FAQPage",
       "mainEntity": [
         { "@type": "Question", "name": "Is Fire Plan Maker free?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. The free version keeps one plan and shows adverts. A £0.99 donation unlocks unlimited plans with no adverts." } },
         { "@type": "Question", "name": "Is my floor plan uploaded anywhere?", "acceptedAnswer": { "@type": "Answer", "text": "No. Your plan is saved in your browser on your device and never leaves it." } },
-        { "@type": "Question", "name": "What files can I use?", "acceptedAnswer": { "@type": "Answer", "text": "A PNG or JPG image, or a PDF. For a PDF, the first page is used." } },
+        { "@type": "Question", "name": "What files can I use?", "acceptedAnswer": { "@type": "Answer", "text": "A PNG, JPG or SVG image, or a PDF. For a PDF, the first page is used. SVG line drawings stay sharp when printed." } },
         { "@type": "Question", "name": "What does the finished plan include?", "acceptedAnswer": { "@type": "Answer", "text": "Your floor plan with the symbols you placed, a key, fire action instructions, the assembly point and a title block with the site, responsible person and review date." } },
         { "@type": "Question", "name": "Does this replace a fire risk assessment?", "acceptedAnswer": { "@type": "Answer", "text": "No. A fire plan shows where equipment and escape routes are. The responsible person for the premises still needs a fire risk assessment." } }
       ]
@@ -253,8 +252,8 @@ dialog p { margin-top: 10px; color: var(--muted); }
       <div>
         <label class="drop" id="drop">
           <canvas id="dropPreview" aria-hidden="true"></canvas>
-          <span class="drop-cta"><span class="btn btn-go">Choose a floor plan</span><small>PNG, JPG or PDF</small></span>
-          <input type="file" id="fileHero" accept="image/png,image/jpeg,image/webp,application/pdf" aria-label="Choose a floor plan">
+          <span class="drop-cta"><span class="btn btn-go">Choose a floor plan</span><small>PNG, JPG, SVG or PDF</small></span>
+          <input type="file" id="fileHero" accept="image/png,image/jpeg,image/webp,image/svg+xml,.svg,application/pdf" aria-label="Choose a floor plan">
         </label>
       </div>
     </section>
@@ -267,7 +266,7 @@ dialog p { margin-top: 10px; color: var(--muted); }
   <section class="section" aria-labelledby="how">
     <h2 id="how">How it works</h2>
     <ol class="steps">
-      <li><h3>Upload your floor plan</h3><p>Use a drawing, a PDF, a scan or a photo of your building layout.</p></li>
+      <li><h3>Upload your floor plan</h3><p>Use a line drawing, an SVG or PDF, a scan or a photo of your building layout.</p></li>
       <li><h3>Add the symbols</h3><p>Pick a symbol and click where it goes. Draw arrows for your escape routes.</p></li>
       <li><h3>Download and print</h3><p>Get an A4 plan with a key, fire instructions and your assembly point.</p></li>
     </ol>
@@ -283,14 +282,14 @@ dialog p { margin-top: 10px; color: var(--muted); }
     <dl class="faq">
       <div><dt>Is Fire Plan Maker free?</dt><dd>Yes. The free version keeps one plan and shows adverts. A £0.99 donation unlocks unlimited plans with no adverts.</dd></div>
       <div><dt>Is my floor plan uploaded anywhere?</dt><dd>No. Your plan is saved in your browser on your device and never leaves it.</dd></div>
-      <div><dt>What files can I use?</dt><dd>A PNG or JPG image, or a PDF. For a PDF, the first page is used.</dd></div>
+      <div><dt>What files can I use?</dt><dd>A PNG, JPG or SVG image, or a PDF. For a PDF, the first page is used. SVG line drawings stay sharp when printed.</dd></div>
       <div><dt>What does the finished plan include?</dt><dd>Your floor plan with the symbols you placed, a key, fire action instructions, the assembly point and a title block with the site, responsible person and review date.</dd></div>
       <div><dt>Does this replace a fire risk assessment?</dt><dd>No. A fire plan shows where equipment and escape routes are. The responsible person for the premises still needs a fire risk assessment.</dd></div>
     </dl>
   </section>
 
   <footer class="site-foot">
-    <span>Made by <a href="https://www.willholdsworth.com/">Will Holdsworth</a></span>
+    <span>Fire Plan Maker</span>
     <a href="privacy.html">Privacy</a>
   </footer>
 </div>
@@ -317,7 +316,7 @@ dialog p { margin-top: 10px; color: var(--muted); }
     <aside class="panel" id="panel"></aside>
   </div>
   <aside class="ad" data-ad hidden aria-label="Advertisement"><span class="ad-label">Advertisement</span></aside>
-  <input type="file" id="fileEditor" accept="image/png,image/jpeg,image/webp,application/pdf" hidden>
+  <input type="file" id="fileEditor" accept="image/png,image/jpeg,image/webp,image/svg+xml,.svg,application/pdf" hidden>
 </div>
 
 <dialog id="dlg"></dialog>
@@ -1013,8 +1012,40 @@ dialog p { margin-top: 10px; color: var(--muted); }
     renderPanel(); draw(); setHint(); scheduleSave();
   }
 
+  function svgToImage(file) {
+    return file.text().then(function (src) {
+      var doc = new DOMParser().parseFromString(src, 'image/svg+xml');
+      var svg = doc.documentElement;
+      if (!svg || svg.nodeName.toLowerCase() !== 'svg') throw new Error('That SVG file could not be read.');
+      var vb = (svg.getAttribute('viewBox') || '').trim().split(/[\s,]+/).map(Number);
+      var w = parseFloat(svg.getAttribute('width')), h = parseFloat(svg.getAttribute('height'));
+      if (vb.length === 4 && vb[2] > 0 && vb[3] > 0) { w = vb[2]; h = vb[3]; }
+      if (!(w > 0 && h > 0)) { w = 1000; h = 700; }
+      if (!svg.getAttribute('viewBox')) svg.setAttribute('viewBox', '0 0 ' + w + ' ' + h);
+      var scale = 3600 / Math.max(w, h);
+      svg.setAttribute('width', Math.round(w * scale));
+      svg.setAttribute('height', Math.round(h * scale));
+      var blob = new Blob([new XMLSerializer().serializeToString(svg)], { type: 'image/svg+xml' });
+      var url = URL.createObjectURL(blob);
+      return new Promise(function (resolve, reject) {
+        var img = new Image();
+        img.onload = function () {
+          var c = document.createElement('canvas');
+          c.width = Math.round(w * scale); c.height = Math.round(h * scale);
+          var ctx = c.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height);
+          ctx.drawImage(img, 0, 0, c.width, c.height);
+          URL.revokeObjectURL(url);
+          resolve(c.toDataURL('image/png'));
+        };
+        img.onerror = function () { URL.revokeObjectURL(url); reject(new Error('That SVG file could not be opened.')); };
+        img.src = url;
+      });
+    });
+  }
+
   function readFile(file) {
     if (file.type === 'application/pdf' || /\.pdf$/i.test(file.name)) return pdfToImage(file);
+    if (file.type === 'image/svg+xml' || /\.svg$/i.test(file.name)) return svgToImage(file);
     return new Promise(function (resolve, reject) {
       var url = URL.createObjectURL(file), img = new Image();
       img.onload = function () {
@@ -1261,22 +1292,45 @@ dialog p { margin-top: 10px; color: var(--muted); }
   }
 
   var demo = {
-    site: 'Unit 4, Mill Lane', title: 'Ground floor', assembly: 'Front car park', person: 'J. Smith, 01234 567890', date: '2026-12-13', review: '2027-12-13', steps: true,
+    site: 'Unit 4, Mill Lane', title: 'Ground floor', assembly: 'Staff car park, by the main gate', person: 'J. Smith, 01234 567890', date: '2026-12-13', review: '2027-12-13', steps: true,
     marks: [
-      { type: 'exit', x: 22, y: 50, s: 8 }, { type: 'exit', x: 196, y: 160, s: 8 },
-      { type: 'route', x: 98, y: 108, x2: 38, y2: 58, s: 1.5 }, { type: 'route', x: 112, y: 120, x2: 180, y2: 156, s: 1.5 },
-      { type: 'ext-co2', x: 80, y: 52, s: 7 }, { type: 'ext-water', x: 150, y: 86, s: 7 },
-      { type: 'callpoint', x: 56, y: 150, s: 6.5 }, { type: 'firstaid', x: 160, y: 52, s: 6.5 }, { type: 'here', x: 105, y: 115, s: 7 }
+      { type: 'route', x: 43, y: 64, x2: 43, y2: 101, s: 1.3, head: false },
+      { type: 'route', x: 43, y: 101, x2: 178, y2: 101, s: 1.3, head: false },
+      { type: 'route', x: 178, y: 101, x2: 193, y2: 72, s: 1.3 },
+      { type: 'route', x: 41, y: 132, x2: 37, y2: 169, s: 1.3, head: false },
+      { type: 'route', x: 37, y: 169, x2: 203, y2: 169, s: 1.3, head: false },
+      { type: 'route', x: 203, y: 169, x2: 200, y2: 74, s: 1.3 },
+      { type: 'exit', x: 161, y: 96, s: 6 }, { type: 'exit', x: 25, y: 157, s: 6 },
+      { type: 'assembly', x: 196, y: 58, s: 10 },
+      { type: 'here', x: 60, y: 124, s: 6 },
+      { type: 'callpoint', x: 153, y: 96, s: 5 }, { type: 'callpoint', x: 25, y: 147, s: 5 },
+      { type: 'ext-co2', x: 63, y: 41, s: 6 }, { type: 'ext-water', x: 145, y: 96, s: 5.5 },
+      { type: 'ext-wet', x: 161, y: 41, s: 6 }, { type: 'ext-powder', x: 161, y: 157, s: 6 },
+      { type: 'blanket', x: 152, y: 41, s: 6 }, { type: 'hosereel', x: 146, y: 157, s: 6 },
+      { type: 'sounder', x: 104, y: 41, s: 5 }, { type: 'panel', x: 23, y: 114, s: 6 },
+      { type: 'light', x: 92, y: 96, s: 4.5 }, { type: 'light', x: 122, y: 96, s: 4.5 },
+      { type: 'door', x: 52, y: 87, s: 5 }, { type: 'door', x: 100, y: 112, s: 5 },
+      { type: 'firstaid', x: 70, y: 113, s: 5.5 },
+      { type: 'label', x: 30, y: 48, s: 3.2, text: 'Office' }, { type: 'label', x: 91, y: 62, s: 3.2, text: 'Meeting' },
+      { type: 'label', x: 140, y: 66, s: 3.2, text: 'Kitchen' }, { type: 'label', x: 58, y: 148, s: 3.2, text: 'Reception' },
+      { type: 'label', x: 94, y: 138, s: 3.2, text: 'Store' }, { type: 'label', x: 124, y: 138, s: 3.2, text: 'WC' },
+      { type: 'label', x: 152, y: 128, s: 3.2, text: 'Workshop' }, { type: 'label', x: 196, y: 48.5, s: 3, text: 'Car park' }
     ]
   };
+  var DEMO_WALLS = [
+    [16, 34, 168, 34], [16, 34, 16, 164], [16, 164, 30, 164], [44, 164, 168, 164], [168, 34, 168, 92], [168, 106, 168, 164],
+    [16, 92, 38, 92], [48, 92, 84, 92], [94, 92, 128, 92], [138, 92, 168, 92],
+    [16, 106, 34, 106], [56, 106, 86, 106], [96, 106, 116, 106], [124, 106, 144, 106], [154, 106, 168, 106],
+    [70, 34, 70, 92], [112, 34, 112, 92], [76, 106, 76, 164], [112, 106, 112, 164], [136, 106, 136, 164]
+  ];
   function demoWalls(ctx, k) {
-    ctx.strokeStyle = '#222'; ctx.lineWidth = 1.1 * k; ctx.lineCap = 'butt';
-    ctx.strokeRect(18 * k, 40 * k, 182 * k, 128 * k);
+    ctx.strokeStyle = '#222'; ctx.lineWidth = 1.1 * k; ctx.lineCap = 'square';
     ctx.beginPath();
-    [[100, 40, 100, 96], [18, 96, 70, 96], [128, 96, 200, 96], [142, 130, 142, 168], [60, 130, 60, 168]].forEach(function (l) {
-      ctx.moveTo(l[0] * k, l[1] * k); ctx.lineTo(l[2] * k, l[3] * k);
-    });
+    DEMO_WALLS.forEach(function (l) { ctx.moveTo(l[0] * k, l[1] * k); ctx.lineTo(l[2] * k, l[3] * k); });
     ctx.stroke();
+    ctx.setLineDash([1.6 * k, 1.2 * k]); ctx.strokeStyle = '#888'; ctx.lineWidth = 0.4 * k;
+    ctx.strokeRect(180 * k, 44 * k, 32 * k, 48 * k);
+    ctx.setLineDash([]);
   }
   function paintHeroPreview() {
     var c = $('dropPreview');
