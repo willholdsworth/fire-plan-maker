@@ -1,5 +1,5 @@
-var CACHE = 'fpm-v18';
-var CORE = ['./', 'index.html', 'privacy.html', 'manifest.webmanifest', 'icons/logo.svg', 'icons/icon-192.png', 'icons/icon-512.png'];
+var CACHE = 'fpm-v19';
+var CORE = ['./', 'index.html', 'privacy.html', 'terms.html', 'manifest.webmanifest', 'icons/logo.svg', 'icons/icon-192.png', 'icons/icon-512.png'];
 
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(CORE); }).then(function () { return self.skipWaiting(); }));

@@ -148,7 +148,10 @@ main.wrap { padding-bottom: clamp(28px, 5vw, 56px); }
 .shot canvas { width: 100%; aspect-ratio: 297 / 210; }
 #shot3 { box-shadow: 0 1px 5px rgba(0, 0, 0, 0.25); }
 .route h3 { font-size: 20px; }
-.end-link { flex-basis: 100%; font-size: 15px; color: var(--paper); text-underline-offset: 3px; }
+.end-link { flex-basis: 100%; max-width: 70ch; font-size: 14px; line-height: 1.5; color: var(--paper); }
+.end-link a { color: inherit; text-underline-offset: 3px; }
+.dl-note { margin-top: 18px; font-size: 14px; color: var(--muted); }
+.dl-note a { text-underline-offset: 3px; }
 .route p { margin-top: 6px; color: var(--muted); }
 
 .split { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: clamp(32px, 6vw, 80px); padding-top: clamp(56px, 8vw, 96px); }
@@ -356,7 +359,7 @@ dialog p { margin-top: 10px; color: var(--muted); }
   <div class="wrap">
     <h2>Make your plan now</h2>
     <label class="btn btn-white" for="fileHero">Choose a floor plan</label>
-    <a class="end-link" href="privacy.html">Privacy</a>
+    <p class="end-link">Fire Plan Maker is a drawing tool. Plans made with it are not legal documents or professional fire safety advice, and you use them at your own risk. <a href="terms.html">Terms of use</a> · <a href="privacy.html">Privacy</a></p>
   </div>
 </div>
 
@@ -1807,6 +1810,7 @@ dialog p { margin-top: 10px; color: var(--muted); }
   function showDownload() {
     dialog(function (d) {
       d.appendChild(el('h2', { text: 'Download your plan' }));
+      d.appendChild(el('p', { class: 'dl-note' }, [document.createTextNode('Check your plan before you use it. It is not a legal document or professional advice. '), el('a', { href: 'terms.html', target: '_blank', rel: 'noopener', text: 'Terms of use' })]));
       d.appendChild(el('div', { class: 'dlg-actions' }, [
         el('button', { type: 'button', class: 'btn btn-go', id: 'dlPdf', text: 'PDF for printing', onclick: function () { d.close(); downloadPdf(); } }),
         el('button', { type: 'button', class: 'btn', id: 'dlPng', text: 'PNG image', onclick: function () { d.close(); download(); } }),
