@@ -103,7 +103,7 @@ h1, h2, h3 { font-weight: 500; text-transform: uppercase; letter-spacing: 0.01em
 .btn-small { min-height: 38px; padding: 6px 14px; font-size: 15px; }
 .btn-danger { border-color: var(--red); color: var(--red); }
 
-.band { background: var(--green); color: var(--paper); }
+.band { background-color: var(--green); background-image: linear-gradient(rgba(255, 255, 255, 0.07) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, 0.07) 1px, transparent 1px); background-size: 40px 40px; background-position: center top; color: var(--paper); }
 .band .brand { color: var(--paper); }
 .mark { width: 34px; height: 34px; flex: none; }
 .btn-white { background: var(--paper); border-color: var(--paper); color: var(--green-dark); }
@@ -120,17 +120,17 @@ h1, h2, h3 { font-weight: 500; text-transform: uppercase; letter-spacing: 0.01em
 
 .drop {
   position: relative; display: block; max-width: 940px; margin: calc(-1 * clamp(100px, 21vw, 280px)) auto 0;
-  padding: 10px; border-radius: 12px; background: var(--paper);
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.14), 0 22px 60px rgba(0, 0, 0, 0.2);
-  cursor: pointer; outline: 3px dashed transparent; outline-offset: 5px; transition: outline-color 0.2s ease;
+  border-radius: 6px; overflow: hidden; background: var(--paper);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2), 0 24px 60px rgba(0, 0, 0, 0.22);
+  cursor: pointer; transition: transform 0.2s ease;
 }
-.drop:hover, .drop.over { outline-color: var(--green); }
+.drop.over { transform: scale(1.015); }
 .drop input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
 .drop canvas { width: 100%; aspect-ratio: 297 / 210; }
-.drop-note { display: block; padding: 10px 0 4px; text-align: center; font-size: 14px; color: var(--muted); }
+.drop-note { margin-top: 16px; text-align: center; font-size: 14px; color: var(--muted); }
 main.wrap { padding-bottom: clamp(28px, 5vw, 56px); }
 
-.ad { padding: 8px 0 12px; background: var(--grey); text-align: center; }
+.ad { padding: 8px 0 12px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); text-align: center; }
 .ad-label { display: block; margin-bottom: 4px; font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
 .ad-unit { display: block; margin: 0 auto; width: 320px; height: 50px; }
 @media (min-width: 500px) { .ad-unit { width: 468px; height: 60px; } }
@@ -287,9 +287,9 @@ dialog p { margin-top: 10px; color: var(--muted); }
 <main class="wrap">
   <label class="drop" id="drop">
     <canvas id="dropPreview" aria-hidden="true"></canvas>
-    <span class="drop-note">A sample plan. Drop your own floor plan here to start.</span>
     <input type="file" id="fileHero" accept="image/png,image/jpeg,image/webp,image/svg+xml,.svg,application/pdf" aria-label="Choose a floor plan">
   </label>
+  <p class="drop-note">A sample plan made with Fire Plan Maker</p>
 </main>
 
 <aside class="ad" data-ad hidden aria-label="Advertisement"><span class="ad-label">Advertisement</span></aside>
