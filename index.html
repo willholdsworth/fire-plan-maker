@@ -477,14 +477,14 @@ dialog p { margin-top: 10px; color: var(--muted); }
       return;
     }
     if (sym && sym.band) {
-      tile(RED);
-      S([[59, 19, 70, 22, 73, 32, 72, 44]], '#fff', 4.5);
-      R(68, 43, 8, 10, 2, '#fff');
-      P('M39 14 L62 7.5 L63.3 12 L41.5 19 Z', '#fff');
-      R(45, 14, 10, 9, 2, '#fff');
-      R(38, 21, 24, 43, 9, '#fff');
-      R(6, 69, 88, 25, 5, sym.band, '#fff', 2.5);
-      T(sym.code, 50, 82.5, sym.code.length > 2 ? 18 : 20, '700', sym.ink);
+      var ink = sym.ink;
+      if (ink === '#000') R(2, 2, 96, 96, 12, sym.band, '#000', 4); else tile(sym.band);
+      S([[59, 19, 70, 22, 73, 32, 72, 44]], ink, 4.5);
+      R(68, 43, 8, 10, 2, ink);
+      P('M39 14 L62 7.5 L63.3 12 L41.5 19 Z', ink);
+      R(45, 14, 10, 9, 2, ink);
+      R(38, 21, 24, 43, 9, ink);
+      T(sym.code, 50, 81, sym.code.length > 2 ? 21 : 24, '700', ink);
       return;
     }
     switch (id) {
