@@ -49,7 +49,7 @@
         { "@type": "Question", "name": "Is my floor plan uploaded anywhere?", "acceptedAnswer": { "@type": "Answer", "text": "No. Your plan is saved in your browser on your device and never leaves it." } },
         { "@type": "Question", "name": "What files can I use?", "acceptedAnswer": { "@type": "Answer", "text": "A PNG, JPG or SVG image, or a PDF. For a PDF, the first page is used. SVG line drawings stay sharp when printed." } },
         { "@type": "Question", "name": "What does the finished plan include?", "acceptedAnswer": { "@type": "Answer", "text": "Your floor plan with the symbols you placed, a key, fire action instructions, the assembly point and a title block with the site, responsible person and review date." } },
-        { "@type": "Question", "name": "Does this replace a fire risk assessment?", "acceptedAnswer": { "@type": "Answer", "text": "No. A fire plan shows where equipment and escape routes are. The responsible person for the premises still needs a fire risk assessment." } }
+        { "@type": "Question", "name": "Does this replace a fire risk assessment?", "acceptedAnswer": { "@type": "Answer", "text": "No. Fire Plan Maker is a drawing tool. It does not check your building or your plan, and the responsible person for the premises still needs a fire risk assessment." } }
       ]
     }
   ]
@@ -327,7 +327,7 @@ dialog p { margin-top: 10px; color: var(--muted); }
     </section>
     <dl class="faq why">
       <div><dt>You don't have to redraw the building</dt><dd>Use the floor plan you already have. A drawing from the landlord, a scan or even a photo will do.</dd></div>
-      <div><dt>It looks like a proper fire plan</dt><dd>Standard safety symbols, a key, fire instructions and your assembly point, laid out so staff, visitors and inspectors can read it at a glance.</dd></div>
+      <div><dt>Clear and easy to read</dt><dd>Recognisable safety symbols, a key, fire instructions and your assembly point, laid out so people can read it at a glance.</dd></div>
       <div><dt>Changes take a minute</dt><dd>Moved an extinguisher or changed a room? Open your plan, move the symbol and print it again.</dd></div>
     </dl>
   </div>
@@ -350,7 +350,7 @@ dialog p { margin-top: 10px; color: var(--muted); }
       <div><dt>Is my floor plan uploaded anywhere?</dt><dd>No. Your plan is saved in your browser on your device and never leaves it.</dd></div>
       <div><dt>What files can I use?</dt><dd>A PNG, JPG or SVG image, or a PDF. For a PDF, the first page is used. SVG line drawings stay sharp when printed.</dd></div>
       <div><dt>What does the finished plan include?</dt><dd>Your floor plan with the symbols you placed, a key, fire action instructions, the assembly point and a title block with the site, responsible person and review date.</dd></div>
-      <div><dt>Does this replace a fire risk assessment?</dt><dd>No. A fire plan shows where equipment and escape routes are. The responsible person for the premises still needs a fire risk assessment.</dd></div>
+      <div><dt>Does this replace a fire risk assessment?</dt><dd>No. Fire Plan Maker is a drawing tool. It does not check your building or your plan, and the responsible person for the premises still needs a fire risk assessment.</dd></div>
     </dl>
   </div>
 </div>
@@ -1810,7 +1810,7 @@ dialog p { margin-top: 10px; color: var(--muted); }
   function showDownload() {
     dialog(function (d) {
       d.appendChild(el('h2', { text: 'Download your plan' }));
-      d.appendChild(el('p', { class: 'dl-note' }, [document.createTextNode('Check your plan before you use it. It is not a legal document or professional advice. '), el('a', { href: 'terms.html', target: '_blank', rel: 'noopener', text: 'Terms of use' })]));
+      d.appendChild(el('p', { class: 'dl-note' }, [document.createTextNode('You are responsible for checking this plan is right for your building. It is not a legal document or professional advice. By downloading you agree to the '), el('a', { href: 'terms.html', target: '_blank', rel: 'noopener', text: 'Terms of use' })]));
       d.appendChild(el('div', { class: 'dlg-actions' }, [
         el('button', { type: 'button', class: 'btn btn-go', id: 'dlPdf', text: 'PDF for printing', onclick: function () { d.close(); downloadPdf(); } }),
         el('button', { type: 'button', class: 'btn', id: 'dlPng', text: 'PNG image', onclick: function () { d.close(); download(); } }),
