@@ -228,6 +228,8 @@ dialog p { margin-top: 10px; color: var(--muted); }
 .swatch { width: 34px; height: 34px; border-radius: 8px; border: 2px solid #fff; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.25); padding: 0; }
 .swatch[aria-pressed="true"] { box-shadow: 0 0 0 3px var(--green); }
 @media (max-width: 480px) { .sym-form { grid-template-columns: 1fr; } .sym-preview { width: 72px; height: 72px; } }
+.pp-box { min-height: 50px; margin-top: 18px; }
+.pp-wait { color: var(--muted); font-size: 15px; }
 .paypal { background: #ffc439; border-color: #ffc439; color: #000; }
 .paypal:hover { background: #f2b52a; }
 
@@ -395,7 +397,9 @@ dialog p { margin-top: 10px; color: var(--muted); }
     adClient: 'ca-pub-9444116044975767',
     adSlot: '8997467586',
     donateUrl: 'https://www.paypal.com/qrcodes/p2pqrc/8X7ZAEFT7DG2N',
-    donateAmount: '£0.99'
+    donateAmount: '£0.99',
+    price: '0.99',
+    paypalClientId: ''
   };
 
   var SHEET_W = 297, SHEET_H = 210;
@@ -1541,7 +1545,7 @@ dialog p { margin-top: 10px; color: var(--muted); }
   }
   function updateChrome() {
     $('plansBtn').textContent = supporter ? 'Plans' : 'New plan';
-    $('unlockBtn').hidden = supporter || !CONFIG.donateUrl;
+    $('unlockBtn').hidden = supporter || !(CONFIG.donateUrl || CONFIG.paypalClientId);
   }
 
   function dialog(build) {
@@ -1561,7 +1565,49 @@ dialog p { margin-top: 10px; color: var(--muted); }
       });
     });
   }
+  var ppSdk = null;
+  function loadPayPal() {
+    if (window.paypal) return Promise.resolve();
+    if (ppSdk) return ppSdk;
+    ppSdk = new Promise(function (resolve, reject) {
+      var sc = document.createElement('script');
+      sc.src = 'https://www.paypal.com/sdk/js?client-id=' + encodeURIComponent(CONFIG.paypalClientId) + '&currency=GBP&intent=capture&components=buttons&disable-funding=paylater';
+      sc.onload = function () { resolve(); };
+      sc.onerror = function () { ppSdk = null; reject(new Error('PayPal could not load. Check your connection and try again.')); };
+      document.head.appendChild(sc);
+    });
+    return ppSdk;
+  }
+  function showPay() {
+    dialog(function (d) {
+      d.appendChild(el('h2', { text: 'Unlimited plans, no adverts' }));
+      d.appendChild(el('p', { text: 'Pay ' + CONFIG.donateAmount + ' once to keep as many plans as you like and remove adverts on this device. It unlocks as soon as the payment goes through.' }));
+      var box = el('div', { id: 'ppButtons', class: 'pp-box' }, [el('p', { class: 'pp-wait', text: 'Loading PayPal' })]);
+      d.appendChild(box);
+      d.appendChild(el('div', { class: 'dlg-actions' }, [el('button', { type: 'button', class: 'btn', text: 'Not now', onclick: function () { d.close(); } })]));
+      loadPayPal().then(function () {
+        box.textContent = '';
+        return window.paypal.Buttons({
+          style: { layout: 'vertical', label: 'pay', height: 44 },
+          createOrder: function (data, actions) {
+            return actions.order.create({
+              purchase_units: [{ amount: { currency_code: 'GBP', value: CONFIG.price }, description: 'Fire Plan Maker: unlimited plans, no adverts' }],
+              application_context: { shipping_preference: 'NO_SHIPPING' }
+            });
+          },
+          onApprove: function (data, actions) {
+            return actions.order.capture().then(function (details) {
+              if (details && details.status === 'COMPLETED') { d.close(); unlock(); }
+              else toast('The payment did not complete, so nothing was unlocked.');
+            });
+          },
+          onError: function () { toast('PayPal had a problem. Nothing was unlocked.'); }
+        }).render(box);
+      }).catch(function (err) { box.textContent = ''; box.appendChild(el('p', { class: 'pp-wait', text: err.message || 'PayPal could not load.' })); });
+    });
+  }
   function showUnlock() {
+    if (CONFIG.paypalClientId) { showPay(); return; }
     dialog(function (d) {
       d.appendChild(el('h2', { text: 'Unlimited plans, no adverts' }));
       d.appendChild(el('p', { text: 'Donate ' + CONFIG.donateAmount + ' to keep as many plans as you like and remove adverts on this device. PayPal opens in a new tab, enter ' + CONFIG.donateAmount + ' and send.' }));
