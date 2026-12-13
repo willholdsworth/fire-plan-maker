@@ -176,7 +176,7 @@ main.wrap { padding-bottom: clamp(28px, 5vw, 56px); }
 .icon-btn:disabled { opacity: 0.35; cursor: default; }
 
 .ed-main { display: grid; grid-template-columns: 224px minmax(0, 1fr) 280px; min-height: 0; }
-.palette { overflow-y: auto; padding: 12px; border-right: 1px solid var(--line); }
+.palette { grid-row: 1; grid-column: 1; overflow-y: auto; padding: 12px; border-right: 1px solid var(--line); }
 .pal-group + .pal-group { margin-top: 14px; }
 .pal-title { margin: 0 0 4px 8px; font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
 .tool { display: flex; align-items: center; gap: 10px; width: 100%; padding: 6px 8px; border: 1px solid transparent; border-radius: 10px; background: none; text-align: left; font-size: 14px; line-height: 1.25; }
@@ -184,8 +184,9 @@ main.wrap { padding-bottom: clamp(28px, 5vw, 56px); }
 .tool[aria-pressed="true"] { border-color: var(--green); background: #eaf5ee; }
 .tool canvas { width: 28px; height: 28px; flex: none; }
 
-.stage { position: relative; overflow: auto; background: #e4e6e6; touch-action: pan-x pan-y; overscroll-behavior: contain; }
+.stage { grid-row: 1; grid-column: 2; position: relative; overflow: auto; background: #e4e6e6; touch-action: pan-x pan-y; overscroll-behavior: contain; }
 #detailsBtn { display: none; }
+#routeDone { grid-row: 1; grid-column: 2; align-self: start; justify-self: center; z-index: 3; margin-top: 56px; box-shadow: 0 1px 6px rgba(0, 0, 0, 0.3); }
 .stage-inner { display: grid; place-items: center; min-width: 100%; min-height: 100%; padding: 52px 16px 16px; }
 #sheet { background: var(--paper); box-shadow: 0 1px 6px rgba(0, 0, 0, 0.2); touch-action: none; }
 .hint {
@@ -194,7 +195,7 @@ main.wrap { padding-bottom: clamp(28px, 5vw, 56px); }
 }
 .zoom { position: sticky; left: 12px; bottom: 12px; display: inline-flex; gap: 6px; margin: -64px 0 12px 12px; }
 
-.panel { overflow-y: auto; padding: 16px; border-left: 1px solid var(--line); }
+.panel { grid-row: 1; grid-column: 3; overflow-y: auto; padding: 16px; border-left: 1px solid var(--line); }
 .panel h2 { font-size: 18px; font-weight: 600; }
 .field { margin-top: 12px; }
 .field label { display: block; margin-bottom: 4px; font-size: 13px; font-weight: 500; color: var(--muted); }
@@ -252,12 +253,12 @@ dialog p { margin-top: 10px; color: var(--muted); }
   .ed-top .btn-small { padding: 6px 10px; }
   .ed-top .hide-sm { display: none; }
   .ed-main { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto auto; }
-  .stage { grid-row: 1; }
-  .palette { grid-row: 2; display: flex; align-items: center; gap: 4px; overflow-x: auto; overflow-y: hidden; padding: 6px 8px; border-right: 0; border-top: 1px solid var(--line); }
+  .palette { grid-row: 2; grid-column: 1; display: flex; align-items: center; gap: 4px; overflow-x: auto; overflow-y: hidden; padding: 6px 8px; border-right: 0; border-top: 1px solid var(--line); }
   .panel { display: none; grid-row: 1; grid-column: 1; align-self: end; z-index: 4; max-height: 62%; border-left: 0; border-top: 1px solid var(--line); padding: 12px 16px; background: var(--paper); box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.16); }
   .editor.panel-open .panel { display: block; }
   .editor.panel-open .stage-inner { align-items: start; }
-  .stage { grid-column: 1; }
+  .stage { grid-row: 1; grid-column: 1; }
+  #routeDone { grid-column: 1; }
   .panel h2 { font-size: 15px; }
   .panel .field { margin-top: 8px; }
   .panel-actions { margin-top: 10px; }
@@ -372,6 +373,7 @@ dialog p { margin-top: 10px; color: var(--muted); }
         <button type="button" class="icon-btn" id="zoomIn" aria-label="Zoom in"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
       </div>
     </div>
+    <button type="button" class="btn btn-small btn-go" id="routeDone" hidden>Finish route</button>
     <button type="button" class="btn btn-small" id="detailsBtn">Plan details</button>
     <aside class="panel" id="panel"></aside>
   </div>
@@ -682,6 +684,13 @@ dialog p { margin-top: 10px; color: var(--muted); }
     $('undoBtn').disabled = false;
   }
   function undo() {
+    if (routeDraft) {
+      routeDraft.fp.pop(); routeDraft.float = null;
+      if (!routeDraft.fp.length) routeDraft = null;
+      $('routeDone').hidden = !routeDraft || routeDraft.fp.length < 2;
+      $('undoBtn').disabled = !routeDraft && !history.length;
+      draw(); setHint(); return;
+    }
     if (!history.length) return;
     var s = JSON.parse(history.pop());
     state.marks = s.marks;
@@ -710,8 +719,25 @@ dialog p { margin-top: 10px; color: var(--muted); }
 
   var _mc;
   function mctx() { if (!_mc) _mc = document.createElement('canvas').getContext('2d'); return _mc; }
+  function rpts(m) { return [{ x: m.x, y: m.y }].concat(m.mid || [], [{ x: m.x2, y: m.y2 }]); }
+  function setPt(m, i, x, y) {
+    var n = (m.mid || []).length;
+    if (i === 0) { m.x = x; m.y = y; } else if (i === n + 1) { m.x2 = x; m.y2 = y; } else m.mid[i - 1] = { x: x, y: y };
+  }
+  function shiftMark(m, dx, dy, from) {
+    from = from || m;
+    m.x = from.x + dx; m.y = from.y + dy;
+    if (m.type === 'route') {
+      m.x2 = from.x2 + dx; m.y2 = from.y2 + dy;
+      if (from.mid) m.mid = from.mid.map(function (q) { return { x: q.x + dx, y: q.y + dy }; });
+    }
+  }
   function markBox(m) {
-    if (m.type === 'route') return { x: Math.min(m.x, m.x2) - 2, y: Math.min(m.y, m.y2) - 2, w: Math.abs(m.x2 - m.x) + 4, h: Math.abs(m.y2 - m.y) + 4 };
+    if (m.type === 'route') {
+      var ps = rpts(m), xs = ps.map(function (q) { return q.x; }), ys = ps.map(function (q) { return q.y; });
+      var x0 = Math.min.apply(null, xs), y0 = Math.min.apply(null, ys);
+      return { x: x0 - 2, y: y0 - 2, w: Math.max.apply(null, xs) - x0 + 4, h: Math.max.apply(null, ys) - y0 + 4 };
+    }
     if (m.type === 'label') {
       var c = mctx(); c.font = '600 ' + m.s + 'px ' + FONT;
       var w = c.measureText(m.text || 'Label').width;
@@ -724,11 +750,14 @@ dialog p { margin-top: 10px; color: var(--muted); }
 
   function drawMark(ctx, m, k) {
     if (m.type === 'route') {
-      var x1 = m.x * k, y1 = m.y * k, x2 = m.x2 * k, y2 = m.y2 * k, w = m.s * k;
+      var ps = rpts(m), n = ps.length, w = m.s * k;
+      var x1 = ps[n - 2].x * k, y1 = ps[n - 2].y * k, x2 = m.x2 * k, y2 = m.y2 * k;
       var a = Math.atan2(y2 - y1, x2 - x1), head = w * 3.4, showHead = m.head !== false;
       var ex = showHead ? x2 - Math.cos(a) * head * 0.8 : x2, ey = showHead ? y2 - Math.sin(a) * head * 0.8 : y2;
-      ctx.strokeStyle = GREEN; ctx.lineWidth = w; ctx.lineCap = 'round';
-      ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(ex, ey); ctx.stroke();
+      ctx.strokeStyle = GREEN; ctx.lineWidth = w; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      ctx.beginPath(); ctx.moveTo(ps[0].x * k, ps[0].y * k);
+      for (var i = 1; i < n - 1; i++) ctx.lineTo(ps[i].x * k, ps[i].y * k);
+      ctx.lineTo(ex, ey); ctx.stroke();
       if (showHead) {
         ctx.beginPath(); ctx.moveTo(x2, y2);
         ctx.lineTo(x2 - Math.cos(a - 0.45) * head, y2 - Math.sin(a - 0.45) * head);
@@ -773,6 +802,7 @@ dialog p { margin-top: 10px; color: var(--muted); }
     ctx.beginPath(); ctx.rect(PLAN.x * k, PLAN.y * k, PLAN.w * k, PLAN.h * k); ctx.clip();
     st.marks.forEach(function (m) { drawMark(ctx, m, k); });
     if (opts.draft) drawMark(ctx, opts.draft, k);
+    if (opts.dots) opts.dots.forEach(function (q) { ctx.beginPath(); ctx.arc(q.x * k, q.y * k, Math.max(1.1 * k, 4 * (window.devicePixelRatio || 1)), 0, Math.PI * 2); ctx.fillStyle = GREEN; ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = Math.max(1.5, 0.3 * k); ctx.stroke(); });
     ctx.restore();
 
     drawColumn(ctx, k, st);
@@ -791,8 +821,8 @@ dialog p { margin-top: 10px; color: var(--muted); }
         ctx.strokeRect((b.x + b.w + 1) * k - hs, (b.y + b.h + 1) * k - hs, hs * 2, hs * 2);
       }
       if (opts.selected.type === 'route') {
-        [[opts.selected.x, opts.selected.y], [opts.selected.x2, opts.selected.y2]].forEach(function (p) {
-          ctx.beginPath(); ctx.arc(p[0] * k, p[1] * k, 1.5 * k, 0, Math.PI * 2);
+        rpts(opts.selected).forEach(function (p) {
+          ctx.beginPath(); ctx.arc(p.x * k, p.y * k, Math.max(1.5 * k, 5 * (window.devicePixelRatio || 1)), 0, Math.PI * 2);
           ctx.fillStyle = '#fff'; ctx.fill(); ctx.strokeStyle = BLUE; ctx.lineWidth = Math.max(1.5, 0.4 * k); ctx.stroke();
         });
       }
@@ -876,14 +906,14 @@ dialog p { margin-top: 10px; color: var(--muted); }
   }
   function draw() {
     if (!state) return;
-    drawSheet(sheet.getContext('2d'), sheet.width / SHEET_W, { selected: selected, draft: routeDraft });
+    drawSheet(sheet.getContext('2d'), sheet.width / SHEET_W, { selected: selected, draft: draftMark(), dots: routeDraft ? routeDraft.fp : null });
   }
 
   var TAP = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
   function setHint() {
     var h = $('hint'), msg = '';
     if (!state) return;
-    if (tool === 'route') msg = 'Drag on the plan to draw an escape route.';
+    if (tool === 'route') msg = routeDraft ? (TAP ? 'Tap the next corner, or tap Finish route.' : 'Click the next corner. Double click or press Enter to finish.') : (TAP ? 'Tap where the route starts, then each corner.' : 'Click where the route starts, then each corner.');
     else if (tool === 'label') msg = (TAP ? 'Tap' : 'Click') + ' the plan where the label goes.';
     else if (tool !== 'select') msg = TAP ? 'Tap the plan to add ' + symOf(tool).name.toLowerCase() + '.' : 'Click the plan to add ' + symOf(tool).name.toLowerCase() + '. Press Esc when done.';
     else if (!state.marks.length) msg = TAP ? 'Pick a symbol, then tap the plan. Pinch to zoom.' : 'Pick a symbol, then click the plan to place it.';
@@ -898,9 +928,29 @@ dialog p { margin-top: 10px; color: var(--muted); }
   function clampX(x) { return Math.max(PLAN.x, Math.min(PLAN.x + PLAN.w, x)); }
   function clampY(y) { return Math.max(PLAN.y, Math.min(PLAN.y + PLAN.h, y)); }
   function distSeg(p, m) {
-    var dx = m.x2 - m.x, dy = m.y2 - m.y, len = dx * dx + dy * dy;
-    var t = len ? Math.max(0, Math.min(1, ((p.x - m.x) * dx + (p.y - m.y) * dy) / len)) : 0;
-    return Math.hypot(p.x - (m.x + t * dx), p.y - (m.y + t * dy));
+    var ps = rpts(m), best = Infinity;
+    for (var i = 0; i < ps.length - 1; i++) {
+      var dx = ps[i + 1].x - ps[i].x, dy = ps[i + 1].y - ps[i].y, len = dx * dx + dy * dy;
+      var t = len ? Math.max(0, Math.min(1, ((p.x - ps[i].x) * dx + (p.y - ps[i].y) * dy) / len)) : 0;
+      best = Math.min(best, Math.hypot(p.x - (ps[i].x + t * dx), p.y - (ps[i].y + t * dy)));
+    }
+    return best;
+  }
+  function draftMark() {
+    if (!routeDraft) return null;
+    var ps = routeDraft.fp.concat(routeDraft.float ? [routeDraft.float] : []);
+    if (ps.length < 2) return null;
+    var e = ps[ps.length - 1];
+    return { type: 'route', x: ps[0].x, y: ps[0].y, mid: ps.slice(1, -1), x2: e.x, y2: e.y, s: routeDraft.s, head: true };
+  }
+  function finishRoute() {
+    if (!routeDraft) return;
+    routeDraft.float = null;
+    var m = draftMark();
+    routeDraft = null;
+    if (m) { remember(); m.id = uid(); state.marks.push(m); scheduleSave(); }
+    $('routeDone').hidden = true; $('undoBtn').disabled = !history.length;
+    renderPanel(); draw(); setHint();
   }
   function hit(p, slop) {
     slop = slop || 0;
@@ -951,7 +1001,7 @@ dialog p { margin-top: 10px; color: var(--muted); }
     var list = ptList();
     if (list.length === 2) {
       if (drag && drag.moved) undo();
-      drag = null; routeDraft = null; tap = null; pan = null;
+      drag = null; tap = null; pan = null; if (routeDraft) { routeDraft.float = null; routeDraft.down = false; }
       pinch = { d: Math.hypot(list[0].x - list[1].x, list[0].y - list[1].y) || 1, z: zoom, mx: (list[0].x + list[1].x) / 2, my: (list[0].y + list[1].y) / 2 };
       draw(); return;
     }
@@ -959,8 +1009,10 @@ dialog p { margin-top: 10px; color: var(--muted); }
     var touch = e.pointerType === 'touch', p = toMm(e), slop = touch ? 12 * mmPerPx() : 0;
     if (tool === 'route') {
       if (!inPlan(p)) { if (touch) startPan(e.clientX, e.clientY); return; }
-      routeDraft = { type: 'route', x: p.x, y: p.y, x2: p.x, y2: p.y, s: (state.sizes && state.sizes.route) || 1.3, head: true };
-      draw(); return;
+      if (!routeDraft) routeDraft = { fp: [{ x: p.x, y: p.y }], s: (state.sizes && state.sizes.route) || 1.3 };
+      else routeDraft.float = { x: clampX(p.x), y: clampY(p.y) };
+      routeDraft.down = true; selected = null; $('undoBtn').disabled = false;
+      renderPanel(); draw(); return;
     }
     if (tool !== 'select') {
       if (touch) tap = { p: p, x: e.clientX, y: e.clientY };
@@ -968,9 +1020,8 @@ dialog p { margin-top: 10px; color: var(--muted); }
       return;
     }
     if (selected && selected.type === 'route') {
-      var reach = Math.max(2.6, slop * 1.4);
-      if (Math.hypot(p.x - selected.x2, p.y - selected.y2) < reach) { drag = { mode: 'end' }; return; }
-      if (Math.hypot(p.x - selected.x, p.y - selected.y) < reach) { drag = { mode: 'start' }; return; }
+      var reach = Math.max(2.6, slop * 1.4), ps = rpts(selected);
+      for (var i = ps.length - 1; i >= 0; i--) if (Math.hypot(p.x - ps[i].x, p.y - ps[i].y) < reach) { drag = { mode: 'pt', i: i }; return; }
     }
     if (selected && selected.type !== 'route' && overHandle(p)) { drag = { mode: 'size' }; return; }
     var target = hit(p, slop);
@@ -999,7 +1050,7 @@ dialog p { margin-top: 10px; color: var(--muted); }
     if (pan) { var st = $('stage'); st.scrollLeft = pan.sl - (e.clientX - pan.x); st.scrollTop = pan.st - (e.clientY - pan.y); return; }
     if (tap) return;
     var p = toMm(e);
-    if (routeDraft) { routeDraft.x2 = clampX(p.x); routeDraft.y2 = clampY(p.y); draw(); return; }
+    if (routeDraft) { if (routeDraft.down || e.pointerType === 'mouse') { routeDraft.float = { x: clampX(p.x), y: clampY(p.y) }; draw(); } return; }
     if (!drag || !selected) {
       if (tool === 'select') sheet.style.cursor = selected && selected.type !== 'route' && overHandle(p) ? 'nwse-resize' : 'default';
       return;
@@ -1013,13 +1064,8 @@ dialog p { margin-top: 10px; color: var(--muted); }
       selected.s = Math.round(Math.max(lim.min, Math.min(lim.max, ns)) * 2) / 2;
       var rg = $('markSize'); if (rg) rg.value = selected.s;
     }
-    else if (drag.mode === 'start') { selected.x = clampX(p.x); selected.y = clampY(p.y); }
-    else if (drag.mode === 'end') { selected.x2 = clampX(p.x); selected.y2 = clampY(p.y); }
-    else {
-      var dx = p.x - drag.from.x, dy = p.y - drag.from.y;
-      selected.x = drag.orig.x + dx; selected.y = drag.orig.y + dy;
-      if (selected.type === 'route') { selected.x2 = drag.orig.x2 + dx; selected.y2 = drag.orig.y2 + dy; }
-    }
+    else if (drag.mode === 'pt') setPt(selected, drag.i, clampX(p.x), clampY(p.y));
+    else shiftMark(selected, p.x - drag.from.x, p.y - drag.from.y, drag.orig);
     draw();
   });
   function endPointer(e) {
@@ -1032,10 +1078,14 @@ dialog p { margin-top: 10px; color: var(--muted); }
       return;
     }
     if (routeDraft) {
-      if (Math.hypot(routeDraft.x2 - routeDraft.x, routeDraft.y2 - routeDraft.y) > 3) {
-        remember(); routeDraft.id = uid(); state.marks.push(routeDraft); selected = e.pointerType === 'touch' ? null : routeDraft; scheduleSave();
-      }
-      routeDraft = null; renderPanel(); draw(); setHint(); return;
+      if (!routeDraft.down) return;
+      routeDraft.down = false;
+      var fp = routeDraft.fp, last = fp[fp.length - 1], f = routeDraft.float;
+      routeDraft.float = null;
+      if (f && Math.hypot(f.x - last.x, f.y - last.y) > 2.5) fp.push(f);
+      else if (f && fp.length > 1) { finishRoute(); return; }
+      $('routeDone').hidden = fp.length < 2;
+      draw(); setHint(); return;
     }
     if (drag && drag.moved) { if (drag.mode === 'size') keepSize(selected); scheduleSave(); }
     drag = null;
@@ -1058,6 +1108,7 @@ dialog p { margin-top: 10px; color: var(--muted); }
   });
 
   function setTool(id) {
+    if (routeDraft) finishRoute();
     tool = id;
     document.querySelectorAll('.tool').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.tool === id ? 'true' : 'false'); });
     sheet.style.cursor = id === 'select' ? 'default' : 'crosshair';
@@ -1202,7 +1253,7 @@ dialog p { margin-top: 10px; color: var(--muted); }
     remember();
     var m = JSON.parse(JSON.stringify(selected)), b = markBox(selected), d = Math.min(b.w, 12) * 0.6 + 2;
     m.id = uid(); m.x += d; m.y += d;
-    if (m.type === 'route') { m.x2 += d; m.y2 += d; }
+    if (m.type === 'route') { m.x2 += d; m.y2 += d; if (m.mid) m.mid.forEach(function (q) { q.x += d; q.y += d; }); }
     state.marks.push(m); selected = m;
     renderPanel(); draw(); scheduleSave();
   }
@@ -1386,7 +1437,7 @@ dialog p { margin-top: 10px; color: var(--muted); }
   }
 
   function startPlan(p) {
-    state = p; selected = null; history = []; $('undoBtn').disabled = true;
+    state = p; selected = null; history = []; routeDraft = null; $('routeDone').hidden = true; $('undoBtn').disabled = true;
     return loadImage(p.image).then(function () { return putPlan(p); }).then(openEditor);
   }
 
@@ -1699,6 +1750,7 @@ dialog p { margin-top: 10px; color: var(--muted); }
   $('downloadBtn').addEventListener('click', download);
   $('printBtn').addEventListener('click', printPlan);
   $('zoomIn').addEventListener('click', function () { zoom = Math.min(8, zoom * 1.25); fitSheet(); });
+  $('routeDone').addEventListener('click', finishRoute);
   $('detailsBtn').addEventListener('click', function () { detailsOpen = selected ? true : !detailsOpen; selected = null; renderPanel(); draw(); });
   $('zoomOut').addEventListener('click', function () { zoom = Math.max(0.5, zoom / 1.25); fitSheet(); });
 
@@ -1708,14 +1760,14 @@ dialog p { margin-top: 10px; color: var(--muted); }
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && !typing) { e.preventDefault(); undo(); return; }
     if (typing) return;
     if ((e.key === 'Delete' || e.key === 'Backspace') && selected) { e.preventDefault(); deleteSelected(); return; }
+    if (e.key === 'Enter' && routeDraft) { e.preventDefault(); finishRoute(); return; }
     if (e.key === 'Escape') { selected = null; setTool('select'); renderPanel(); draw(); return; }
     var dirs = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
     if (selected && dirs[e.key]) {
       e.preventDefault();
       var step = e.shiftKey ? 5 : 0.5, d = dirs[e.key];
       remember();
-      selected.x += d[0] * step; selected.y += d[1] * step;
-      if (selected.type === 'route') { selected.x2 += d[0] * step; selected.y2 += d[1] * step; }
+      shiftMark(selected, d[0] * step, d[1] * step, JSON.parse(JSON.stringify(selected)));
       draw(); scheduleSave();
     }
   });
