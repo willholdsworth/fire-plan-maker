@@ -184,7 +184,8 @@ main.wrap { padding-bottom: clamp(28px, 5vw, 56px); }
 .tool[aria-pressed="true"] { border-color: var(--green); background: #eaf5ee; }
 .tool canvas { width: 28px; height: 28px; flex: none; }
 
-.stage { position: relative; overflow: auto; background: #e4e6e6; }
+.stage { position: relative; overflow: auto; background: #e4e6e6; touch-action: pan-x pan-y; overscroll-behavior: contain; }
+#detailsBtn { display: none; }
 .stage-inner { display: grid; place-items: center; min-width: 100%; min-height: 100%; padding: 52px 16px 16px; }
 #sheet { background: var(--paper); box-shadow: 0 1px 6px rgba(0, 0, 0, 0.2); touch-action: none; }
 .hint {
@@ -232,10 +233,13 @@ dialog p { margin-top: 10px; color: var(--muted); }
 #printArea { display: none; }
 
 @media (max-width: 1040px) {
-  .ed-main { grid-template-columns: 72px minmax(0, 1fr) 250px; }
-  .tool span { display: none; }
-  .tool { justify-content: center; }
+  .ed-main { grid-template-columns: 84px minmax(0, 1fr) 250px; }
+  .palette { padding: 8px 6px; }
+  .tool { flex-direction: column; justify-content: center; gap: 3px; padding: 6px 2px; }
+  .tool span { font-size: 0; line-height: 0; text-align: center; }
+  .tool span::after { content: attr(data-short); font-size: 11px; line-height: 1.15; }
   .pal-title { display: none; }
+  .pal-group + .pal-group { margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--line); }
 }
 @media (max-width: 760px) {
   .split { grid-template-columns: minmax(0, 1fr); }
@@ -250,9 +254,20 @@ dialog p { margin-top: 10px; color: var(--muted); }
   .ed-main { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto auto; }
   .stage { grid-row: 1; }
   .palette { grid-row: 2; display: flex; align-items: center; gap: 4px; overflow-x: auto; overflow-y: hidden; padding: 6px 8px; border-right: 0; border-top: 1px solid var(--line); }
-  .panel { grid-row: 3; max-height: 34vh; border-left: 0; border-top: 1px solid var(--line); padding: 12px 16px; }
+  .panel { display: none; grid-row: 1; grid-column: 1; align-self: end; z-index: 4; max-height: 62%; border-left: 0; border-top: 1px solid var(--line); padding: 12px 16px; background: var(--paper); box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.16); }
+  .editor.panel-open .panel { display: block; }
+  .editor.panel-open .stage-inner { align-items: start; }
+  .stage { grid-column: 1; }
+  .panel h2 { font-size: 15px; }
+  .panel .field { margin-top: 8px; }
+  .panel-actions { margin-top: 10px; }
+  #detailsBtn { display: inline-flex; grid-row: 1; grid-column: 1; align-self: end; justify-self: end; z-index: 3; margin: 0 12px 12px 0; min-height: 40px; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2); }
+  .editor.panel-open #detailsBtn { z-index: 5; align-self: start; margin-top: 12px; }
   .pal-group { display: contents; }
-  .tool { flex: none; width: 46px; height: 46px; padding: 6px; }
+  .pal-group + .pal-group { margin: 0; padding: 0; border: 0; }
+  .palette { align-items: stretch; padding: 6px 8px; }
+  .tool { flex: none; width: 68px; min-height: 62px; padding: 6px 2px; }
+  .tool canvas { width: 30px; height: 30px; }
   .hint { font-size: 13px; }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -357,6 +372,7 @@ dialog p { margin-top: 10px; color: var(--muted); }
         <button type="button" class="icon-btn" id="zoomIn" aria-label="Zoom in"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
       </div>
     </div>
+    <button type="button" class="btn btn-small" id="detailsBtn">Plan details</button>
     <aside class="panel" id="panel"></aside>
   </div>
   <aside class="ad" data-ad hidden aria-label="Advertisement"><span class="ad-label">Advertisement</span></aside>
@@ -393,26 +409,26 @@ dialog p { margin-top: 10px; color: var(--muted); }
   ];
 
   var SYMBOLS = [
-    { id: 'exit', name: 'Fire exit', group: 'Escape' },
-    { id: 'route', name: 'Escape route', group: 'Escape' },
-    { id: 'assembly', name: 'Assembly point', group: 'Escape' },
-    { id: 'here', name: 'You are here', group: 'Escape' },
-    { id: 'refuge', name: 'Refuge point', group: 'Escape' },
-    { id: 'ext-water', name: 'Extinguisher, water', group: 'Extinguishers', band: '#c8102e', code: 'W', ink: '#fff' },
-    { id: 'ext-foam', name: 'Extinguisher, foam', group: 'Extinguishers', band: '#f1dfa4', code: 'F', ink: '#000' },
-    { id: 'ext-co2', name: 'Extinguisher, CO2', group: 'Extinguishers', band: '#000000', code: 'CO2', ink: '#fff' },
-    { id: 'ext-powder', name: 'Extinguisher, powder', group: 'Extinguishers', band: '#1f5aa6', code: 'P', ink: '#fff' },
-    { id: 'ext-wet', name: 'Extinguisher, wet chemical', group: 'Extinguishers', band: '#f2c200', code: 'WC', ink: '#000' },
-    { id: 'ext-mist', name: 'Extinguisher, water mist', group: 'Extinguishers', band: '#ffffff', code: 'M', ink: '#000' },
-    { id: 'callpoint', name: 'Fire alarm call point', group: 'Equipment' },
-    { id: 'sounder', name: 'Fire alarm sounder', group: 'Equipment' },
-    { id: 'panel', name: 'Fire alarm panel', group: 'Equipment' },
-    { id: 'blanket', name: 'Fire blanket', group: 'Equipment' },
-    { id: 'hosereel', name: 'Fire hose reel', group: 'Equipment' },
-    { id: 'light', name: 'Emergency light', group: 'Equipment' },
-    { id: 'door', name: 'Fire door, keep shut', group: 'Equipment' },
-    { id: 'firstaid', name: 'First aid', group: 'Equipment' },
-    { id: 'label', name: 'Text label', group: 'Text' }
+    { id: 'exit', name: 'Fire exit', short: 'Exit', group: 'Escape' },
+    { id: 'route', name: 'Escape route', short: 'Route', group: 'Escape' },
+    { id: 'assembly', name: 'Assembly point', short: 'Assembly', group: 'Escape' },
+    { id: 'here', name: 'You are here', short: 'You are here', group: 'Escape' },
+    { id: 'refuge', name: 'Refuge point', short: 'Refuge', group: 'Escape' },
+    { id: 'ext-water', name: 'Extinguisher, water', short: 'Water', group: 'Extinguishers', band: '#c8102e', code: 'W', ink: '#fff' },
+    { id: 'ext-foam', name: 'Extinguisher, foam', short: 'Foam', group: 'Extinguishers', band: '#f1dfa4', code: 'F', ink: '#000' },
+    { id: 'ext-co2', name: 'Extinguisher, CO2', short: 'CO2', group: 'Extinguishers', band: '#000000', code: 'CO2', ink: '#fff' },
+    { id: 'ext-powder', name: 'Extinguisher, powder', short: 'Powder', group: 'Extinguishers', band: '#1f5aa6', code: 'P', ink: '#fff' },
+    { id: 'ext-wet', name: 'Extinguisher, wet chemical', short: 'Wet chemical', group: 'Extinguishers', band: '#f2c200', code: 'WC', ink: '#000' },
+    { id: 'ext-mist', name: 'Extinguisher, water mist', short: 'Water mist', group: 'Extinguishers', band: '#ffffff', code: 'M', ink: '#000' },
+    { id: 'callpoint', name: 'Fire alarm call point', short: 'Call point', group: 'Equipment' },
+    { id: 'sounder', name: 'Fire alarm sounder', short: 'Sounder', group: 'Equipment' },
+    { id: 'panel', name: 'Fire alarm panel', short: 'Alarm panel', group: 'Equipment' },
+    { id: 'blanket', name: 'Fire blanket', short: 'Blanket', group: 'Equipment' },
+    { id: 'hosereel', name: 'Fire hose reel', short: 'Hose reel', group: 'Equipment' },
+    { id: 'light', name: 'Emergency light', short: 'Light', group: 'Equipment' },
+    { id: 'door', name: 'Fire door, keep shut', short: 'Fire door', group: 'Equipment' },
+    { id: 'firstaid', name: 'First aid', short: 'First aid', group: 'Equipment' },
+    { id: 'label', name: 'Text label', short: 'Text', group: 'Text' }
   ];
   var BY_ID = {};
   SYMBOLS.forEach(function (s) { BY_ID[s.id] = s; });
@@ -846,13 +862,14 @@ dialog p { margin-top: 10px; color: var(--muted); }
   }
 
   var sheet = $('sheet');
-  function fitSheet() {
+  function fitSheet(soft) {
     var stage = $('stage');
     var availW = stage.clientWidth - 32, availH = stage.clientHeight - 68;
-    var w = Math.max(260, Math.min(availW, availH * SHEET_W / SHEET_H) * zoom);
-    var dpr = window.devicePixelRatio || 1;
+    var w = Math.max(200, Math.min(availW, availH * SHEET_W / SHEET_H) * zoom);
+    var dpr = Math.max(1, Math.min(window.devicePixelRatio || 1, 4096 / w));
     sheet.style.width = w + 'px';
     sheet.style.height = w * SHEET_H / SHEET_W + 'px';
+    if (soft === true) return;
     sheet.width = Math.round(w * dpr);
     sheet.height = Math.round(w * dpr * SHEET_H / SHEET_W);
     draw();
@@ -862,13 +879,14 @@ dialog p { margin-top: 10px; color: var(--muted); }
     drawSheet(sheet.getContext('2d'), sheet.width / SHEET_W, { selected: selected, draft: routeDraft });
   }
 
+  var TAP = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
   function setHint() {
     var h = $('hint'), msg = '';
     if (!state) return;
     if (tool === 'route') msg = 'Drag on the plan to draw an escape route.';
-    else if (tool === 'label') msg = 'Click the plan where the label goes.';
-    else if (tool !== 'select') msg = 'Click the plan to add ' + symOf(tool).name.toLowerCase() + '. Press Esc when done.';
-    else if (!state.marks.length) msg = 'Pick a symbol, then click the plan to place it.';
+    else if (tool === 'label') msg = (TAP ? 'Tap' : 'Click') + ' the plan where the label goes.';
+    else if (tool !== 'select') msg = TAP ? 'Tap the plan to add ' + symOf(tool).name.toLowerCase() + '.' : 'Click the plan to add ' + symOf(tool).name.toLowerCase() + '. Press Esc when done.';
+    else if (!state.marks.length) msg = TAP ? 'Pick a symbol, then tap the plan. Pinch to zoom.' : 'Pick a symbol, then click the plan to place it.';
     h.textContent = msg; h.hidden = !msg;
   }
 
@@ -884,11 +902,13 @@ dialog p { margin-top: 10px; color: var(--muted); }
     var t = len ? Math.max(0, Math.min(1, ((p.x - m.x) * dx + (p.y - m.y) * dy) / len)) : 0;
     return Math.hypot(p.x - (m.x + t * dx), p.y - (m.y + t * dy));
   }
-  function hit(p) {
+  function hit(p, slop) {
+    slop = slop || 0;
     for (var i = state.marks.length - 1; i >= 0; i--) {
       var m = state.marks[i];
-      if (m.type === 'route') { if (distSeg(p, m) < Math.max(2.4, m.s * 1.5)) return m; continue; }
-      var b = markBox(m);
+      if (m.type === 'route') { if (distSeg(p, m) < Math.max(2.4, m.s * 1.5, slop)) return m; continue; }
+      var b = markBox(m), g = Math.max(0, slop - Math.min(b.w, b.h) / 2);
+      b = { x: b.x - g, y: b.y - g, w: b.w + g * 2, h: b.h + g * 2 };
       if (p.x >= b.x && p.x <= b.x + b.w && p.y >= b.y && p.y <= b.y + b.h) return m;
     }
     return null;
@@ -914,28 +934,70 @@ dialog p { margin-top: 10px; color: var(--muted); }
     if (type === 'label') { var t = $('markText'); if (t) { t.focus(); t.select(); } }
   }
 
+  var pts = {}, pinch = null, pan = null, tap = null, pinchRaf = 0;
+  function ptList() { return Object.keys(pts).map(function (id) { return pts[id]; }); }
+  function mmPerPx() { return SHEET_W / sheet.getBoundingClientRect().width; }
+  function zoomAt(x0, y0, z, x1, y1, soft) {
+    var r = sheet.getBoundingClientRect(), fx = (x0 - r.left) / r.width, fy = (y0 - r.top) / r.height, stage = $('stage');
+    zoom = Math.max(0.5, Math.min(8, z)); fitSheet(soft);
+    var r2 = sheet.getBoundingClientRect();
+    stage.scrollLeft += r2.left + fx * r2.width - x1; stage.scrollTop += r2.top + fy * r2.height - y1;
+  }
+  function startPan(x, y) { var st = $('stage'); pan = { x: x, y: y, sl: st.scrollLeft, st: st.scrollTop }; }
   sheet.addEventListener('pointerdown', function (e) {
     if (!state) return;
-    var p = toMm(e);
+    pts[e.pointerId] = { x: e.clientX, y: e.clientY };
     try { sheet.setPointerCapture(e.pointerId); } catch (err) {}
+    var list = ptList();
+    if (list.length === 2) {
+      if (drag && drag.moved) undo();
+      drag = null; routeDraft = null; tap = null; pan = null;
+      pinch = { d: Math.hypot(list[0].x - list[1].x, list[0].y - list[1].y) || 1, z: zoom, mx: (list[0].x + list[1].x) / 2, my: (list[0].y + list[1].y) / 2 };
+      draw(); return;
+    }
+    if (list.length > 2 || pinch) return;
+    var touch = e.pointerType === 'touch', p = toMm(e), slop = touch ? 12 * mmPerPx() : 0;
     if (tool === 'route') {
-      if (!inPlan(p)) return;
+      if (!inPlan(p)) { if (touch) startPan(e.clientX, e.clientY); return; }
       routeDraft = { type: 'route', x: p.x, y: p.y, x2: p.x, y2: p.y, s: (state.sizes && state.sizes.route) || 1.3, head: true };
       draw(); return;
     }
-    if (tool !== 'select') { if (inPlan(p)) addMark(tool, p); return; }
+    if (tool !== 'select') {
+      if (touch) tap = { p: p, x: e.clientX, y: e.clientY };
+      else if (inPlan(p)) addMark(tool, p);
+      return;
+    }
     if (selected && selected.type === 'route') {
-      if (Math.hypot(p.x - selected.x, p.y - selected.y) < 2.6) { drag = { mode: 'start' }; return; }
-      if (Math.hypot(p.x - selected.x2, p.y - selected.y2) < 2.6) { drag = { mode: 'end' }; return; }
+      var reach = Math.max(2.6, slop * 1.4);
+      if (Math.hypot(p.x - selected.x2, p.y - selected.y2) < reach) { drag = { mode: 'end' }; return; }
+      if (Math.hypot(p.x - selected.x, p.y - selected.y) < reach) { drag = { mode: 'start' }; return; }
     }
     if (selected && selected.type !== 'route' && overHandle(p)) { drag = { mode: 'size' }; return; }
-    var target = hit(p);
+    var target = hit(p, slop);
     selected = target;
     if (target) drag = { mode: 'move', from: p, orig: JSON.parse(JSON.stringify(target)) };
+    else if (touch) startPan(e.clientX, e.clientY);
     renderPanel(); draw();
+    if (drag && drag.mode === 'move') drag.from = toMm(e);
   });
   sheet.addEventListener('pointermove', function (e) {
     if (!state) return;
+    if (pts[e.pointerId]) pts[e.pointerId] = { x: e.clientX, y: e.clientY };
+    if (pinch) {
+      var list = ptList();
+      if (list.length < 2 || pinchRaf) return;
+      pinchRaf = requestAnimationFrame(function () {
+        pinchRaf = 0;
+        var l = ptList(); if (!pinch || l.length < 2) return;
+        var mx = (l[0].x + l[1].x) / 2, my = (l[0].y + l[1].y) / 2;
+        zoomAt(pinch.mx, pinch.my, pinch.z * Math.hypot(l[0].x - l[1].x, l[0].y - l[1].y) / pinch.d, mx, my, true);
+        pinch.mx = mx; pinch.my = my; pinch.z = zoom; pinch.d = Math.hypot(l[0].x - l[1].x, l[0].y - l[1].y) || 1;
+      });
+      return;
+    }
+    if (tap && Math.hypot(e.clientX - tap.x, e.clientY - tap.y) > 10) { startPan(tap.x, tap.y); tap = null; }
+    if (pan) { var st = $('stage'); st.scrollLeft = pan.sl - (e.clientX - pan.x); st.scrollTop = pan.st - (e.clientY - pan.y); return; }
+    if (tap) return;
     var p = toMm(e);
     if (routeDraft) { routeDraft.x2 = clampX(p.x); routeDraft.y2 = clampY(p.y); draw(); return; }
     if (!drag || !selected) {
@@ -960,10 +1022,18 @@ dialog p { margin-top: 10px; color: var(--muted); }
     }
     draw();
   });
-  function endPointer() {
+  function endPointer(e) {
+    delete pts[e.pointerId];
+    if (pinch) { if (!ptList().length) { pinch = null; fitSheet(); } return; }
+    if (pan) { pan = null; return; }
+    if (tap) {
+      var t = tap; tap = null;
+      if (e.type === 'pointerup' && inPlan(t.p)) { var was = tool; addMark(tool, t.p); if (was !== 'label') { selected = null; renderPanel(); draw(); } }
+      return;
+    }
     if (routeDraft) {
       if (Math.hypot(routeDraft.x2 - routeDraft.x, routeDraft.y2 - routeDraft.y) > 3) {
-        remember(); routeDraft.id = uid(); state.marks.push(routeDraft); selected = routeDraft; scheduleSave();
+        remember(); routeDraft.id = uid(); state.marks.push(routeDraft); selected = e.pointerType === 'touch' ? null : routeDraft; scheduleSave();
       }
       routeDraft = null; renderPanel(); draw(); setHint(); return;
     }
@@ -972,6 +1042,11 @@ dialog p { margin-top: 10px; color: var(--muted); }
   }
   sheet.addEventListener('pointerup', endPointer);
   sheet.addEventListener('pointercancel', endPointer);
+  $('stage').addEventListener('wheel', function (e) {
+    if (!state || !e.ctrlKey) return;
+    e.preventDefault();
+    zoomAt(e.clientX, e.clientY, zoom * Math.exp(-e.deltaY * 0.01), e.clientX, e.clientY);
+  }, { passive: false });
 
   sheet.addEventListener('dragover', function (e) { if (state) e.preventDefault(); });
   sheet.addEventListener('drop', function (e) {
@@ -993,13 +1068,13 @@ dialog p { margin-top: 10px; color: var(--muted); }
     var nav = $('palette');
     nav.textContent = '';
     if (tool !== 'select' && !symOf(tool)) tool = 'select';
-    var groups = [{ name: 'Tools', items: [{ id: 'select', name: 'Select and move' }] }];
+    var groups = [{ name: 'Tools', items: [{ id: 'select', name: 'Select and move', short: 'Move' }] }];
     SYMBOLS.forEach(function (s) {
       var g = groups.filter(function (x) { return x.name === s.group; })[0];
       if (!g) { g = { name: s.group, items: [] }; groups.push(g); }
       g.items.push(s);
     });
-    groups.push({ name: 'Your symbols', items: customList(state).concat([{ id: '+', name: 'Make your own' }]) });
+    groups.push({ name: 'Your symbols', items: customList(state).concat([{ id: '+', name: 'Make your own', short: 'Your own' }]) });
     groups.forEach(function (g) {
       var box = document.createElement('div'); box.className = 'pal-group';
       var t = document.createElement('p'); t.className = 'pal-title'; t.textContent = g.name; box.appendChild(t);
@@ -1012,7 +1087,7 @@ dialog p { margin-top: 10px; color: var(--muted); }
           var pc = document.createElement('canvas'); pc.width = 56; pc.height = 56; pc.setAttribute('aria-hidden', 'true');
           var px = pc.getContext('2d'); px.strokeStyle = '#00843d'; px.lineWidth = 5; px.lineCap = 'round';
           px.beginPath(); px.moveTo(28, 14); px.lineTo(28, 42); px.moveTo(14, 28); px.lineTo(42, 28); px.stroke();
-          var ps = document.createElement('span'); ps.textContent = s.name;
+          var ps = document.createElement('span'); ps.textContent = s.name; ps.dataset.short = s.short || s.name;
           b.appendChild(pc); b.appendChild(ps);
           b.addEventListener('click', function () { showSymbol(null); });
           box.appendChild(b);
@@ -1024,7 +1099,7 @@ dialog p { margin-top: 10px; color: var(--muted); }
         }
         var c = document.createElement('canvas'); c.width = 56; c.height = 56; c.setAttribute('aria-hidden', 'true');
         if (s.id === 'select') paintPointer(c); else paintIcon(c, s.id);
-        var sp = document.createElement('span'); sp.textContent = s.name;
+        var sp = document.createElement('span'); sp.textContent = s.name; sp.dataset.short = s.short || s.text || s.name;
         b.appendChild(c); b.appendChild(sp);
         b.addEventListener('click', function () { selected = null; setTool(s.id); renderPanel(); draw(); });
         box.appendChild(b);
@@ -1063,10 +1138,13 @@ dialog p { margin-top: 10px; color: var(--muted); }
     return el('div', { class: 'field' }, [el('label', { for: id, text: label }), input]);
   }
 
+  var detailsOpen = false;
   function renderPanel() {
     var p = $('panel');
     p.textContent = '';
     if (!state) return;
+    $('editor').classList.toggle('panel-open', !!selected || detailsOpen);
+    $('detailsBtn').textContent = detailsOpen && !selected ? 'Hide details' : 'Plan details';
     if (selected) {
       var sym = symOf(selected.type), isRoute = selected.type === 'route', isLabel = selected.type === 'label';
       p.appendChild(el('h2', { text: sym ? sym.name : 'Selected' }));
@@ -1620,7 +1698,8 @@ dialog p { margin-top: 10px; color: var(--muted); }
   $('unlockBtn').addEventListener('click', showUnlock);
   $('downloadBtn').addEventListener('click', download);
   $('printBtn').addEventListener('click', printPlan);
-  $('zoomIn').addEventListener('click', function () { zoom = Math.min(4, zoom * 1.25); fitSheet(); });
+  $('zoomIn').addEventListener('click', function () { zoom = Math.min(8, zoom * 1.25); fitSheet(); });
+  $('detailsBtn').addEventListener('click', function () { detailsOpen = selected ? true : !detailsOpen; selected = null; renderPanel(); draw(); });
   $('zoomOut').addEventListener('click', function () { zoom = Math.max(0.5, zoom / 1.25); fitSheet(); });
 
   document.addEventListener('keydown', function (e) {
