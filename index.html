@@ -218,7 +218,9 @@ dialog h2 { font-size: 22px; font-weight: 600; text-transform: none; }
 dialog p { margin-top: 10px; color: var(--muted); }
 .dlg-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
 .seg { display: flex; gap: 6px; }
+.adjust { display: block; width: auto; height: auto; max-width: 100%; max-height: 52vh; margin: 16px auto 0; touch-action: none; cursor: crosshair; border: 1px solid var(--line); }
 .seg .btn { flex: 1; }
+.seg.turn .btn { padding-left: 0; padding-right: 0; font-size: 18px; }
 .seg .btn[aria-pressed="true"] { border-color: var(--green); background: #eaf5ee; }
 .sym-form { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 18px; align-items: start; margin-top: 16px; }
 .sym-preview { width: 112px; height: 112px; }
@@ -370,6 +372,7 @@ dialog p { margin-top: 10px; color: var(--muted); }
       <div class="stage-inner"><canvas id="sheet" aria-label="Fire plan sheet"></canvas></div>
       <div class="zoom">
         <button type="button" class="icon-btn" id="zoomOut" aria-label="Zoom out"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14"/></svg></button>
+        <button type="button" class="icon-btn" id="zoomFit" aria-label="Fit to screen" title="Fit to screen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
         <button type="button" class="icon-btn" id="zoomIn" aria-label="Zoom in"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
       </div>
     </div>
@@ -413,6 +416,7 @@ dialog p { margin-top: 10px; color: var(--muted); }
   var SYMBOLS = [
     { id: 'exit', name: 'Fire exit', short: 'Exit', group: 'Escape' },
     { id: 'route', name: 'Escape route', short: 'Route', group: 'Escape' },
+    { id: 'arrow', name: 'Exit direction arrow', short: 'Arrow', group: 'Escape' },
     { id: 'assembly', name: 'Assembly point', short: 'Assembly', group: 'Escape' },
     { id: 'here', name: 'You are here', short: 'You are here', group: 'Escape' },
     { id: 'refuge', name: 'Refuge point', short: 'Refuge', group: 'Escape' },
@@ -508,6 +512,10 @@ dialog p { margin-top: 10px; color: var(--muted); }
         C(41, 21, 8.5, '#fff');
         S([[38, 33, 30, 55]], '#fff', 11);
         S([[30, 55, 45, 65, 47, 84], [30, 55, 21, 71, 10, 71], [36, 39, 49, 45, 55, 36], [36, 39, 23, 42, 17, 31]], '#fff', 8);
+        break;
+      case 'arrow':
+        tile(GREEN);
+        arrow(14, 50, 88, 50, 15, 40, '#fff');
         break;
       case 'assembly':
         tile(GREEN);
@@ -672,7 +680,7 @@ dialog p { margin-top: 10px; color: var(--muted); }
     }, 400);
   }
 
-  var FIELDS = ['site', 'title', 'assembly', 'person', 'date', 'review', 'steps', 'custom', 'sizes', 'paper'];
+  var FIELDS = ['site', 'title', 'assembly', 'person', 'date', 'review', 'steps', 'custom', 'sizes', 'paper', 'turns'];
   function snapshot() {
     var s = { marks: state.marks };
     FIELDS.forEach(function (f) { s[f] = state[f]; });
@@ -770,7 +778,11 @@ dialog p { margin-top: 10px; color: var(--muted); }
       text(ctx, m.text || 'Label', m.x * k, m.y * k, m.s * k, '600', '#000', 'center', 'middle', m.s * k * 0.3);
       return;
     }
-    drawIcon(ctx, m.type, m.x * k, m.y * k, m.s * k);
+    if (m.r) {
+      ctx.save(); ctx.translate(m.x * k, m.y * k); ctx.rotate(m.r * Math.PI / 180);
+      drawIcon(ctx, m.type, 0, 0, m.s * k);
+      ctx.restore();
+    } else drawIcon(ctx, m.type, m.x * k, m.y * k, m.s * k);
     if (m.type === 'here') text(ctx, 'YOU ARE HERE', m.x * k, (m.y + m.s * 0.95) * k, m.s * 0.34 * k, '700', RED, 'center', 'middle', m.s * 0.14 * k);
   }
 
@@ -808,6 +820,12 @@ dialog p { margin-top: 10px; color: var(--muted); }
     drawColumn(ctx, k, st);
     drawTitleBlock(ctx, k, st);
 
+    if (opts.guides) {
+      ctx.strokeStyle = BLUE; ctx.lineWidth = Math.max(1, 0.25 * k); ctx.beginPath();
+      if (opts.guides.x !== null) { ctx.moveTo(opts.guides.x * k, PLAN.y * k); ctx.lineTo(opts.guides.x * k, (PLAN.y + PLAN.h) * k); }
+      if (opts.guides.y !== null) { ctx.moveTo(PLAN.x * k, opts.guides.y * k); ctx.lineTo((PLAN.x + PLAN.w) * k, opts.guides.y * k); }
+      ctx.stroke();
+    }
     if (opts.selected) {
       var b = markBox(opts.selected);
       ctx.setLineDash([1.4 * k, 1 * k]);
@@ -906,7 +924,7 @@ dialog p { margin-top: 10px; color: var(--muted); }
   }
   function draw() {
     if (!state) return;
-    drawSheet(sheet.getContext('2d'), sheet.width / SHEET_W, { selected: selected, draft: draftMark(), dots: routeDraft ? routeDraft.fp : null });
+    drawSheet(sheet.getContext('2d'), sheet.width / SHEET_W, { selected: selected, draft: draftMark(), dots: routeDraft ? routeDraft.fp : null, guides: guides });
   }
 
   var TAP = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
@@ -993,6 +1011,7 @@ dialog p { margin-top: 10px; color: var(--muted); }
   function addMark(type, p) {
     remember();
     var m = { id: uid(), type: type, x: p.x, y: p.y, s: (state.sizes && state.sizes[type]) || (type === 'label' ? 4 : 7) };
+    if (state.turns && state.turns[type]) m.r = state.turns[type];
     if (type === 'label') m.text = 'Label';
     state.marks.push(m);
     selected = m;
@@ -1001,7 +1020,7 @@ dialog p { margin-top: 10px; color: var(--muted); }
     if (type === 'label') { var t = $('markText'); if (t) { t.focus(); t.select(); } }
   }
 
-  var pts = {}, pinch = null, pan = null, tap = null, pinchRaf = 0;
+  var pts = {}, pinch = null, pan = null, tap = null, pinchRaf = 0, guides = null;
   function ptList() { return Object.keys(pts).map(function (id) { return pts[id]; }); }
   function mmPerPx() { return SHEET_W / sheet.getBoundingClientRect().width; }
   function zoomAt(x0, y0, z, x1, y1, soft) {
@@ -1095,7 +1114,21 @@ dialog p { margin-top: 10px; color: var(--muted); }
       var rg = $('markSize'); if (rg) rg.value = selected.s;
     }
     else if (drag.mode === 'pt') setPt(selected, drag.i, clampX(p.x), clampY(p.y));
-    else shiftMark(selected, p.x - drag.from.x, p.y - drag.from.y, drag.orig);
+    else {
+      shiftMark(selected, p.x - drag.from.x, p.y - drag.from.y, drag.orig);
+      guides = null;
+      if (selected.type !== 'route' && !e.altKey) {
+        var tol = Math.max(0.8, 5 * mmPerPx()), gx = null, gy = null;
+        state.marks.forEach(function (o) {
+          if (o === selected || o.type === 'route') return;
+          if (Math.abs(o.x - selected.x) < tol && (gx === null || Math.abs(o.x - selected.x) < Math.abs(gx - selected.x))) gx = o.x;
+          if (Math.abs(o.y - selected.y) < tol && (gy === null || Math.abs(o.y - selected.y) < Math.abs(gy - selected.y))) gy = o.y;
+        });
+        if (gx !== null) selected.x = gx;
+        if (gy !== null) selected.y = gy;
+        if (gx !== null || gy !== null) guides = { x: gx, y: gy };
+      }
+    }
     draw();
   });
   function endPointer(e) {
@@ -1124,6 +1157,7 @@ dialog p { margin-top: 10px; color: var(--muted); }
     }
     if (drag && drag.moved) { if (drag.mode === 'size') keepSize(selected); scheduleSave(); }
     drag = null;
+    if (guides) { guides = null; draw(); }
   }
   sheet.addEventListener('pointerup', endPointer);
   sheet.addEventListener('pointercancel', endPointer);
@@ -1248,6 +1282,17 @@ dialog p { margin-top: 10px; color: var(--muted); }
         cb.addEventListener('change', function () { remember(); selected.head = cb.checked; draw(); scheduleSave(); });
         p.appendChild(el('label', { class: 'check', for: 'markHead' }, [cb, document.createTextNode('Arrow head')]));
       }
+      if (!isRoute && !isLabel && selected.type !== 'here') {
+        var setR = function (v) { remember(); selected.r = ((v % 360) + 360) % 360; if (!state.turns) state.turns = {}; state.turns[selected.type] = selected.r; renderPanel(); draw(); scheduleSave(); };
+        var turns = selected.type === 'arrow'
+          ? [['\u2190', 180, 'Point left'], ['\u2191', 270, 'Point up'], ['\u2192', 0, 'Point right'], ['\u2193', 90, 'Point down']].map(function (t) {
+              return el('button', { type: 'button', class: 'btn btn-small', 'aria-label': t[2], 'aria-pressed': (selected.r || 0) === t[1] ? 'true' : 'false', text: t[0], onclick: function () { setR(t[1]); } });
+            })
+          : [];
+        turns.push(el('button', { type: 'button', class: 'btn btn-small', id: 'turnL', 'aria-label': 'Rotate left', text: '\u21BA', onclick: function () { setR((selected.r || 0) - 45); } }));
+        turns.push(el('button', { type: 'button', class: 'btn btn-small', id: 'turnR', 'aria-label': 'Rotate right', text: '\u21BB', onclick: function () { setR((selected.r || 0) + 45); } }));
+        p.appendChild(el('div', { class: 'field' }, [el('label', { text: selected.type === 'arrow' ? 'Direction' : 'Rotate' }), el('div', { class: 'seg turn' }, turns)]));
+      }
       var same = state.marks.filter(function (m) { return m.type === selected.type; }).length;
       var extra = [el('button', { type: 'button', class: 'btn btn-small', id: 'dupBtn', text: 'Duplicate', onclick: duplicateSelected })];
       if (same > 1) extra.push(el('button', { type: 'button', class: 'btn btn-small', id: 'matchBtn', text: 'Make all ' + same + ' this size', onclick: matchSizes }));
@@ -1279,6 +1324,7 @@ dialog p { margin-top: 10px; color: var(--muted); }
       } });
     }))]));
     p.appendChild(el('div', { class: 'panel-actions' }, [
+      el('button', { type: 'button', class: 'btn btn-small', id: 'adjustBtn', text: 'Crop or rotate floor plan', onclick: showAdjust }),
       el('button', { type: 'button', class: 'btn btn-small', text: 'Replace floor plan', onclick: function () { replacing = true; $('fileEditor').click(); } })
     ]));
   }
@@ -1583,14 +1629,127 @@ dialog p { margin-top: 10px; color: var(--muted); }
       return c;
     });
   }
+  function showAdjust() {
+    var src = images[state.image];
+    if (!src) return;
+    var turn = 0, box = { x0: 0, y0: 0, x1: 1, y1: 1 }, grab = null;
+    dialog(function (d) {
+      d.appendChild(el('h2', { text: 'Crop or rotate floor plan' }));
+      var cv = el('canvas', { class: 'adjust', id: 'adjustCanvas' });
+      d.appendChild(cv);
+      var dims = function () { var q = turn % 2 === 1; return { w: q ? src.naturalHeight : src.naturalWidth, h: q ? src.naturalWidth : src.naturalHeight }; };
+      var turned = function (ctx, w, h) {
+        ctx.save(); ctx.translate(w / 2, h / 2); ctx.rotate(turn * Math.PI / 2);
+        var q = turn % 2 === 1; ctx.drawImage(src, -(q ? h : w) / 2, -(q ? w : h) / 2, q ? h : w, q ? w : h); ctx.restore();
+      };
+      var paint = function () {
+        var dm = dims(), w = 760, h = Math.round(w * dm.h / dm.w);
+        if (h > 760) { h = 760; w = Math.round(h * dm.w / dm.h); }
+        cv.width = w; cv.height = h; cv.style.aspectRatio = w + ' / ' + h;
+        var ctx = cv.getContext('2d');
+        ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, w, h); turned(ctx, w, h);
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.45)';
+        ctx.fillRect(0, 0, w, box.y0 * h); ctx.fillRect(0, box.y1 * h, w, h - box.y1 * h);
+        ctx.fillRect(0, box.y0 * h, box.x0 * w, (box.y1 - box.y0) * h); ctx.fillRect(box.x1 * w, box.y0 * h, w - box.x1 * w, (box.y1 - box.y0) * h);
+        ctx.strokeStyle = '#00843d'; ctx.lineWidth = 4; ctx.strokeRect(box.x0 * w, box.y0 * h, (box.x1 - box.x0) * w, (box.y1 - box.y0) * h);
+        [[box.x0, box.y0], [box.x1, box.y0], [box.x0, box.y1], [box.x1, box.y1]].forEach(function (c) {
+          ctx.beginPath(); ctx.arc(c[0] * w, c[1] * h, 13, 0, Math.PI * 2); ctx.fillStyle = '#fff'; ctx.fill(); ctx.stroke();
+        });
+      };
+      var at = function (e) { var r = cv.getBoundingClientRect(); return { x: Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)), y: Math.max(0, Math.min(1, (e.clientY - r.top) / r.height)), r: r }; };
+      cv.addEventListener('pointerdown', function (e) {
+        var q = at(e), best = null, bd = 40;
+        [['x0', 'y0'], ['x1', 'y0'], ['x0', 'y1'], ['x1', 'y1']].forEach(function (c) {
+          var dd = Math.hypot((box[c[0]] - q.x) * q.r.width, (box[c[1]] - q.y) * q.r.height);
+          if (dd < bd) { bd = dd; best = c; }
+        });
+        if (best) grab = { c: best };
+        else if (q.x > box.x0 && q.x < box.x1 && q.y > box.y0 && q.y < box.y1) grab = { from: q, box: { x0: box.x0, y0: box.y0, x1: box.x1, y1: box.y1 } };
+        try { cv.setPointerCapture(e.pointerId); } catch (err) {}
+      });
+      cv.addEventListener('pointermove', function (e) {
+        if (!grab) return;
+        var q = at(e);
+        if (grab.c) {
+          box[grab.c[0]] = q.x; box[grab.c[1]] = q.y;
+          if (grab.c[0] === 'x0') box.x0 = Math.min(box.x0, box.x1 - 0.05); else box.x1 = Math.max(box.x1, box.x0 + 0.05);
+          if (grab.c[1] === 'y0') box.y0 = Math.min(box.y0, box.y1 - 0.05); else box.y1 = Math.max(box.y1, box.y0 + 0.05);
+        } else {
+          var dx = Math.max(-grab.box.x0, Math.min(1 - grab.box.x1, q.x - grab.from.x)), dy = Math.max(-grab.box.y0, Math.min(1 - grab.box.y1, q.y - grab.from.y));
+          box = { x0: grab.box.x0 + dx, y0: grab.box.y0 + dy, x1: grab.box.x1 + dx, y1: grab.box.y1 + dy };
+        }
+        paint();
+      });
+      ['pointerup', 'pointercancel'].forEach(function (t) { cv.addEventListener(t, function () { grab = null; }); });
+      var spin = function (by) {
+        var b = box;
+        box = by === 1 ? { x0: 1 - b.y1, y0: b.x0, x1: 1 - b.y0, y1: b.x1 } : { x0: b.y0, y0: 1 - b.x1, x1: b.y1, y1: 1 - b.x0 };
+        turn = (turn + by + 4) % 4; paint();
+      };
+      d.appendChild(el('div', { class: 'dlg-actions' }, [
+        el('button', { type: 'button', class: 'btn', id: 'adjLeft', text: '↺ Rotate left', onclick: function () { spin(-1); } }),
+        el('button', { type: 'button', class: 'btn', id: 'adjRight', text: '↻ Rotate right', onclick: function () { spin(1); } })
+      ]));
+      d.appendChild(el('div', { class: 'dlg-actions' }, [
+        el('button', { type: 'button', class: 'btn btn-go', id: 'adjApply', text: 'Apply', onclick: function () {
+          var dm = dims(), full = document.createElement('canvas');
+          full.width = dm.w; full.height = dm.h;
+          var fc = full.getContext('2d'); fc.fillStyle = '#fff'; fc.fillRect(0, 0, dm.w, dm.h); turned(fc, dm.w, dm.h);
+          var out = document.createElement('canvas');
+          out.width = Math.max(1, Math.round((box.x1 - box.x0) * dm.w)); out.height = Math.max(1, Math.round((box.y1 - box.y0) * dm.h));
+          out.getContext('2d').drawImage(full, -Math.round(box.x0 * dm.w), -Math.round(box.y0 * dm.h));
+          var data = out.toDataURL(/^data:image\/jpeg/.test(state.image) ? 'image/jpeg' : 'image/png', 0.92);
+          d.close();
+          loadImage(data).then(function () { state.image = data; renderPanel(); draw(); scheduleSave(); toast('Floor plan updated'); });
+        } }),
+        el('button', { type: 'button', class: 'btn', text: 'Cancel', onclick: function () { d.close(); } })
+      ]));
+      paint();
+    });
+  }
+  function saveBlob(blob, name) {
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+  }
   function download() {
+    renderExport().then(function (c) { c.toBlob(function (blob) { saveBlob(blob, fileName('png')); }, 'image/png'); });
+  }
+  function downloadPdf() {
     renderExport().then(function (c) {
       c.toBlob(function (blob) {
-        var a = document.createElement('a');
-        a.href = URL.createObjectURL(blob); a.download = fileName('png');
-        document.body.appendChild(a); a.click(); a.remove();
-        setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
-      }, 'image/png');
+        blob.arrayBuffer().then(function (buf) {
+          var jpg = new Uint8Array(buf), a3 = paperOf(state) === 'A3';
+          var W = a3 ? 1190.55 : 841.89, H = a3 ? 841.89 : 595.28;
+          var enc = new TextEncoder(), parts = [], offs = [], pos = 0;
+          var put = function (x) { var u = typeof x === 'string' ? enc.encode(x) : x; parts.push(u); pos += u.length; };
+          var obj = function (n, body) { offs[n] = pos; put(n + ' 0 obj\n' + body + '\nendobj\n'); };
+          var content = 'q ' + W + ' 0 0 ' + H + ' 0 0 cm /Im0 Do Q';
+          put('%PDF-1.4\n');
+          obj(1, '<< /Type /Catalog /Pages 2 0 R >>');
+          obj(2, '<< /Type /Pages /Kids [3 0 R] /Count 1 >>');
+          obj(3, '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + W + ' ' + H + '] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>');
+          offs[4] = pos;
+          put('4 0 obj\n<< /Type /XObject /Subtype /Image /Width ' + c.width + ' /Height ' + c.height + ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + jpg.length + ' >>\nstream\n');
+          put(jpg); put('\nendstream\nendobj\n');
+          obj(5, '<< /Length ' + content.length + ' >>\nstream\n' + content + '\nendstream');
+          var xref = pos, t = 'xref\n0 6\n0000000000 65535 f \n';
+          for (var i = 1; i <= 5; i++) t += String(offs[i]).padStart(10, '0') + ' 00000 n \n';
+          put(t + 'trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n' + xref + '\n%%EOF\n');
+          saveBlob(new Blob(parts, { type: 'application/pdf' }), fileName('pdf'));
+        });
+      }, 'image/jpeg', 0.95);
+    });
+  }
+  function showDownload() {
+    dialog(function (d) {
+      d.appendChild(el('h2', { text: 'Download your plan' }));
+      d.appendChild(el('div', { class: 'dlg-actions' }, [
+        el('button', { type: 'button', class: 'btn btn-go', id: 'dlPdf', text: 'PDF for printing', onclick: function () { d.close(); downloadPdf(); } }),
+        el('button', { type: 'button', class: 'btn', id: 'dlPng', text: 'PNG image', onclick: function () { d.close(); download(); } }),
+        el('button', { type: 'button', class: 'btn', text: 'Cancel', onclick: function () { d.close(); } })
+      ]));
     });
   }
   function printPlan() {
@@ -1782,9 +1941,10 @@ dialog p { margin-top: 10px; color: var(--muted); }
   $('undoBtn').addEventListener('click', undo);
   $('plansBtn').addEventListener('click', showPlans);
   $('unlockBtn').addEventListener('click', showUnlock);
-  $('downloadBtn').addEventListener('click', download);
+  $('downloadBtn').addEventListener('click', showDownload);
   $('printBtn').addEventListener('click', printPlan);
   $('zoomIn').addEventListener('click', function () { zoom = Math.min(8, zoom * 1.25); fitSheet(); });
+  $('zoomFit').addEventListener('click', function () { zoom = 1; fitSheet(); $('stage').scrollLeft = 0; $('stage').scrollTop = 0; });
   $('routeDone').addEventListener('click', finishRoute);
   $('detailsBtn').addEventListener('click', function () { detailsOpen = selected ? true : !detailsOpen; selected = null; renderPanel(); draw(); });
   $('zoomOut').addEventListener('click', function () { zoom = Math.max(0.5, zoom / 1.25); fitSheet(); });
