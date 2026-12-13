@@ -230,6 +230,8 @@ dialog p { margin-top: 10px; color: var(--muted); }
 @media (max-width: 480px) { .sym-form { grid-template-columns: 1fr; } .sym-preview { width: 72px; height: 72px; } }
 .pp-box { min-height: 50px; margin-top: 18px; }
 .pp-wait { color: var(--muted); font-size: 15px; }
+.restore { margin-top: 18px; }
+.link { border: 0; background: none; padding: 0; text-decoration: underline; text-underline-offset: 3px; color: inherit; }
 .paypal { background: #ffc439; border-color: #ffc439; color: #000; }
 .paypal:hover { background: #f2b52a; }
 
@@ -399,7 +401,9 @@ dialog p { margin-top: 10px; color: var(--muted); }
     donateUrl: 'https://www.paypal.com/qrcodes/p2pqrc/8X7ZAEFT7DG2N',
     donateAmount: '£0.99',
     price: '0.99',
-    paypalClientId: ''
+    paypalClientId: '',
+    payLink: '',
+    payAmount: '£1.99'
   };
 
   var SHEET_W = 297, SHEET_H = 210;
@@ -1545,7 +1549,7 @@ dialog p { margin-top: 10px; color: var(--muted); }
   }
   function updateChrome() {
     $('plansBtn').textContent = supporter ? 'Plans' : 'New plan';
-    $('unlockBtn').hidden = supporter || !(CONFIG.donateUrl || CONFIG.paypalClientId);
+    $('unlockBtn').hidden = supporter || !(CONFIG.donateUrl || CONFIG.paypalClientId || CONFIG.payLink);
   }
 
   function dialog(build) {
@@ -1557,7 +1561,7 @@ dialog p { margin-top: 10px; color: var(--muted); }
     return new Promise(function (resolve) {
       dialog(function (d) {
         var actions = [el('button', { type: 'button', class: 'btn btn-go', text: 'Replace plan', onclick: function () { d.close(); resolve(true); } })];
-        if (CONFIG.donateUrl) actions.push(el('button', { type: 'button', class: 'btn', text: 'Keep both for ' + CONFIG.donateAmount, onclick: function () { resolve(false); showUnlock(); } }));
+        if (CONFIG.donateUrl || CONFIG.payLink) actions.push(el('button', { type: 'button', class: 'btn', text: 'Keep both for ' + (CONFIG.payLink ? CONFIG.payAmount : CONFIG.donateAmount), onclick: function () { resolve(false); showUnlock(); } }));
         actions.push(el('button', { type: 'button', class: 'btn', text: 'Cancel', onclick: function () { d.close(); resolve(false); } }));
         d.appendChild(el('h2', { text: 'Replace your plan?' }));
         d.appendChild(el('p', { text: 'The free version keeps one plan. Starting a new one replaces it.' }));
@@ -1606,7 +1610,19 @@ dialog p { margin-top: 10px; color: var(--muted); }
       }).catch(function (err) { box.textContent = ''; box.appendChild(el('p', { class: 'pp-wait', text: err.message || 'PayPal could not load.' })); });
     });
   }
+  function showLink() {
+    dialog(function (d) {
+      d.appendChild(el('h2', { text: 'Unlimited plans, no adverts' }));
+      d.appendChild(el('p', { text: 'Pay ' + CONFIG.payAmount + ' once to keep as many plans as you like and remove adverts on this device. You come straight back here when you have paid.' }));
+      d.appendChild(el('div', { class: 'dlg-actions' }, [
+        el('a', { class: 'btn btn-go', id: 'payGo', href: CONFIG.payLink, text: 'Pay ' + CONFIG.payAmount }),
+        el('button', { type: 'button', class: 'btn', text: 'Not now', onclick: function () { d.close(); } })
+      ]));
+      d.appendChild(el('p', { class: 'pp-wait restore' }, [document.createTextNode('Already paid? '), el('button', { type: 'button', class: 'link', id: 'restoreBtn', text: 'Restore your unlock', onclick: function () { d.close(); unlock(); } })]));
+    });
+  }
   function showUnlock() {
+    if (CONFIG.payLink) { showLink(); return; }
     if (CONFIG.paypalClientId) { showPay(); return; }
     dialog(function (d) {
       d.appendChild(el('h2', { text: 'Unlimited plans, no adverts' }));
@@ -2016,6 +2032,10 @@ dialog p { margin-top: 10px; color: var(--muted); }
 
   window.addEventListener('resize', function () { if (!$('editor').hidden) fitSheet(); paintHeroPreview(); });
 
+  if (/[?&]thanks=1(&|$)/.test(location.search)) {
+    try { window.history.replaceState(null, '', location.pathname); } catch (e) {}
+    if (CONFIG.payLink) setTimeout(unlock, 300);
+  }
   buildPalette();
   updateChrome();
   paintHeroPreview();
